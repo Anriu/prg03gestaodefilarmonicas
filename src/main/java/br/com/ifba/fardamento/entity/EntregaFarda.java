@@ -9,6 +9,11 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Registro de entrega de peças de fardamento a um músico da banda.
+ *
+ * @author anriu
+ */
 @Entity
 @Table(name = "entregas_farda")
 @Getter 
@@ -17,7 +22,7 @@ public class EntregaFarda extends PersistenceEntity {
 
     @ManyToOne
     @JoinColumn(name = "musico_id", nullable = false)
-    private MusicoBanda musico; // Músico da banda que recebeu a farda[cite: 1]
+    private MusicoBanda musico; // Músico da banda que recebeu a farda
 
     @Column(name = "data_entrega", nullable = false)
     private LocalDate dataEntrega;

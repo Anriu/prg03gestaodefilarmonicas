@@ -9,7 +9,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Classe que implementa as regras de negócio de Pessoa.
- * * @author anriu
+ *
+ * @author anriu
  */
 
 @Service

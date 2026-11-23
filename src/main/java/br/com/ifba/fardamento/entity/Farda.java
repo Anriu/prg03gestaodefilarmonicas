@@ -7,6 +7,11 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * Conjunto completo de fardamento montado a partir de peças individuais.
+ *
+ * @author anriu
+ */
 @Entity
 @Table(name = "fardas")
 @Getter 

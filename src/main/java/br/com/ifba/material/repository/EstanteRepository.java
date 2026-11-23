@@ -6,6 +6,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Repository responsável pelas operações de CRUD de Estante.
+ *
+ * @author anriu
+ */
 @Repository
 public interface EstanteRepository extends JpaRepository<Estante, Long> {
     List<Estante> findByModeloContainingIgnoreCase(String modelo);

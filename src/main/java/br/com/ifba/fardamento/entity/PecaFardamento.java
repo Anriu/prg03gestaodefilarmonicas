@@ -10,6 +10,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Peça individual de fardamento mantida em estoque (blusa, calça, quepe...).
+ *
+ * @author anriu
+ */
 @Entity
 @Table(name = "pecas_fardamento")
 @Getter 

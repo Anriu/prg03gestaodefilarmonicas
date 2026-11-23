@@ -8,10 +8,12 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
+ * Aluno da escola de música. Um instrumento só pode estar
+ * alocado a um aluno por vez (ver {@code InstrumentoRepository.listarDisponiveis}).
  *
  * @author anriu
  */
@@ -19,8 +21,8 @@ import lombok.EqualsAndHashCode;
 @Entity
 @Table(name = "tb_aluno")
 @Inheritance(strategy = InheritanceType.JOINED)
-@Data
-@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
 public class Aluno extends Pessoa {
 
     private String matricula;

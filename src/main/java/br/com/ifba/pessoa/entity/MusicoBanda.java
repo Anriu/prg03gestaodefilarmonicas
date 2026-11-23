@@ -8,18 +8,19 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
+ * Músico que já integra a banda (evolução do aluno).
  *
  * @author anriu
  */
 
 @Entity
 @Table(name = "tb_musico_banda")
-@Data
-@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
 public class MusicoBanda extends Aluno{
     
     
@@ -29,7 +30,5 @@ public class MusicoBanda extends Aluno{
     @JoinColumn(name = "farda_id")
     private Farda farda;
     
-    //Clases que ainda serão implementadas mas entrarão como atributos
-    //Estante 
-    //Partituras
+    // Próximos atributos previstos: Estante e Partituras do músico.
 }

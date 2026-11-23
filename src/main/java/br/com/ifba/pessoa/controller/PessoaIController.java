@@ -4,6 +4,7 @@ import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.infrastructure.controller.GenericIController;
 
 /**
+ * Interface de contrato para o Controller de Pessoa.
  *
  * @author anriu
  */

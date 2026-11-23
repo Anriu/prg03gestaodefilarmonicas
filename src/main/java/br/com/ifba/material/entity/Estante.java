@@ -8,6 +8,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Estante de partitura do patrimônio da filarmônica.
+ *
+ * @author anriu
+ */
 @Entity
 @Table(name = "estantes")
 @Getter 

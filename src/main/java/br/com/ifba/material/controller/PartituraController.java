@@ -4,16 +4,21 @@ import br.com.ifba.infrastructure.controller.GenericController;
 import br.com.ifba.infrastructure.service.GenericService;
 import br.com.ifba.material.entity.Partitura;
 import br.com.ifba.material.service.PartituraIService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 import java.util.List;
 
+/**
+ * Controller que intermedia as requisições e o Service de Partitura.
+ *
+ * @author anriu
+ */
 @Controller
+@RequiredArgsConstructor
 public class PartituraController extends GenericController<Partitura> implements PartituraIController {
 
-    @Autowired
-    private PartituraIService partituraService;
+    private final PartituraIService partituraService;
 
     @Override
     protected GenericService<Partitura> getService() {

@@ -6,6 +6,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Repository responsável pelas operações de CRUD de Partitura.
+ *
+ * @author anriu
+ */
 @Repository
 public interface PartituraRepository extends JpaRepository<Partitura, Long> {
     List<Partitura> findByNomeContainingIgnoreCase(String nome);

@@ -1,6 +1,7 @@
 package br.com.ifba.fardamento.entity;
 
 /**
+ * Modelo de farda completa.
  *
  * @author anriu
  */

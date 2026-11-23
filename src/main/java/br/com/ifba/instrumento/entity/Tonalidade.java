@@ -1,5 +1,10 @@
 package br.com.ifba.instrumento.entity;
 
+/**
+ * Tonalidades (afinações) dos instrumentos de sopro.
+ *
+ * @author anriu
+ */
 public enum Tonalidade {
 
     DO("Dó"),

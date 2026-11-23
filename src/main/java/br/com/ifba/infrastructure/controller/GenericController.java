@@ -3,9 +3,11 @@ package br.com.ifba.infrastructure.controller;
 import br.com.ifba.infrastructure.service.GenericService;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.ClassUtils;
 
 /**
- * Implementação genérica dos Controllers.
+ * Implementação genérica dos Controllers: registra o log da operação
+ * e delega ao Service.
  *
  * @author anriu
  * @param <T> Tipo da entidade.
@@ -15,11 +17,15 @@ public abstract class GenericController<T> implements GenericIController<T> {
 
     protected abstract GenericService<T> getService();
 
+    /**
+     * Nome da entidade para os logs (ex.: "InstrumentoService" -> "Instrumento").
+     * {@code ClassUtils.getUserClass} ignora o proxy criado pelo Spring por causa
+     * do {@code @Transactional}, que deixaria o nome como "InstrumentoService$$SpringCGLIB$$0".
+     */
     private String getEntityName() {
-        return getService().getClass()
+        return ClassUtils.getUserClass(getService())
                 .getSimpleName()
-                .replace("Service", "")
-                .replace("IService", "");
+                .replace("Service", "");
     }
 
     @Override

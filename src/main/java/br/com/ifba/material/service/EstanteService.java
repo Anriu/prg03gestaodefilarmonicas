@@ -3,25 +3,30 @@ package br.com.ifba.material.service;
 import br.com.ifba.infrastructure.service.GenericServiceImpl;
 import br.com.ifba.material.entity.Estante;
 import br.com.ifba.material.repository.EstanteRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Classe que implementa as regras de negócio de Estante.
+ *
+ * @author anriu
+ */
 @Service
+@RequiredArgsConstructor
 public class EstanteService extends GenericServiceImpl<Estante> implements EstanteIService {
 
-    @Autowired
-    private EstanteRepository estantePartituraRepository;
+    private final EstanteRepository estanteRepository;
 
     @Override
     protected JpaRepository<Estante, Long> getRepository() {
-        return estantePartituraRepository;
+        return estanteRepository;
     }
 
     @Override
     public List<Estante> findByModelo(String modelo) {
-        return estantePartituraRepository.findByModeloContainingIgnoreCase(modelo);
+        return estanteRepository.findByModeloContainingIgnoreCase(modelo);
     }
 }

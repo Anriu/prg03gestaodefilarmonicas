@@ -3,17 +3,22 @@ package br.com.ifba.material.service;
 import br.com.ifba.infrastructure.service.GenericServiceImpl;
 import br.com.ifba.material.entity.Partitura;
 import br.com.ifba.material.repository.PartituraRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Classe que implementa as regras de negócio de Partitura.
+ *
+ * @author anriu
+ */
 @Service
+@RequiredArgsConstructor
 public class PartituraService extends GenericServiceImpl<Partitura> implements PartituraIService {
 
-    @Autowired
-    private PartituraRepository partituraRepository;
+    private final PartituraRepository partituraRepository;
 
     @Override
     protected JpaRepository<Partitura, Long> getRepository() {

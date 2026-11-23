@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.ifba.pessoa.controller;
 
 import br.com.ifba.infrastructure.controller.GenericController;
@@ -12,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 /**
+ * Controller responsável por intermediar as requisições
+ * e as regras de negócio do Service de Pessoa.
  *
  * @author anriu
  */

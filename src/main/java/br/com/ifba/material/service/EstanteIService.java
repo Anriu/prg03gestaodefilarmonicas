@@ -5,6 +5,11 @@ import br.com.ifba.material.entity.Estante;
 
 import java.util.List;
 
+/**
+ * Interface de contrato para as regras de negócio de Estante.
+ *
+ * @author anriu
+ */
 public interface EstanteIService extends GenericService<Estante> {
     List<Estante> findByModelo(String modelo);
 }

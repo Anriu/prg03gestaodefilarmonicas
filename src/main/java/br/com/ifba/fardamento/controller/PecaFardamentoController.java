@@ -5,16 +5,21 @@ import br.com.ifba.fardamento.entity.TipoPecaFardamento;
 import br.com.ifba.fardamento.service.PecaFardamentoIService;
 import br.com.ifba.infrastructure.controller.GenericController;
 import br.com.ifba.infrastructure.service.GenericService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 import java.util.List;
 
+/**
+ * Controller que intermedia as requisições e o Service de PecaFardamento.
+ *
+ * @author anriu
+ */
 @Controller
+@RequiredArgsConstructor
 public class PecaFardamentoController extends GenericController<PecaFardamento> implements PecaFardamentoIController {
 
-    @Autowired
-    private PecaFardamentoIService pecaFardamentoService;
+    private final PecaFardamentoIService pecaFardamentoService;
 
     @Override
     protected GenericService<PecaFardamento> getService() {

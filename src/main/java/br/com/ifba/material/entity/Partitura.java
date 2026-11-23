@@ -9,6 +9,11 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * Partitura do acervo, associada aos instrumentos para os quais foi arranjada.
+ *
+ * @author anriu
+ */
 @Entity
 @Table(name = "partituras")
 @Getter 

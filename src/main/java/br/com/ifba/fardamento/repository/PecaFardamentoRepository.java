@@ -7,6 +7,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Repository responsável pelas operações de CRUD de PecaFardamento.
+ *
+ * @author anriu
+ */
 @Repository
 public interface PecaFardamentoRepository extends JpaRepository<PecaFardamento, Long> {
     List<PecaFardamento> findByTipoPeca(TipoPecaFardamento tipoPeca);

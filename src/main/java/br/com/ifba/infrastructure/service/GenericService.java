@@ -10,19 +10,43 @@ import java.util.List;
  */
 public interface GenericService<T> {
 
-    // Salva uma nova entidade
+    /**
+     * Salva uma nova entidade.
+     *
+     * @param entity entidade a salvar.
+     * @return entidade salva (com ID).
+     */
     T save(T entity);
 
-    // Atualiza uma entidade existente
+    /**
+     * Atualiza uma entidade existente.
+     *
+     * @param entity entidade com ID preenchido.
+     * @return entidade atualizada.
+     */
     T update(T entity);
 
-    // Remove uma entidade
+    /**
+     * Remove uma entidade.
+     *
+     * @param entity entidade a remover.
+     * @throws IllegalStateException se a entidade estiver em uso e não puder ser removida.
+     */
     void delete(T entity);
 
-    // Lista todas as entidades
+    /**
+     * Lista todas as entidades.
+     *
+     * @return lista (vazia se não houver registros).
+     */
     List<T> findAll();
 
-    // Busca uma entidade pelo ID
+    /**
+     * Busca uma entidade pelo ID.
+     *
+     * @param id identificador.
+     * @return entidade encontrada ou {@code null} se não existir.
+     */
     T findById(Long id);
 
 }

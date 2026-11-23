@@ -2,11 +2,20 @@ package br.com.ifba.instrumento.service;
 
 import br.com.ifba.infrastructure.service.GenericService;
 import br.com.ifba.instrumento.entity.Instrumento;
+import java.util.List;
 
 /**
  * Interface de contrato para as regras de negócio de Instrumento.
- * * @author anriu
+ *
+ * @author anriu
  */
-public interface InstrumentoIService extends GenericService<Instrumento>{
+public interface InstrumentoIService extends GenericService<Instrumento> {
 
+    /**
+     * Lista os instrumentos que não estão alocados a nenhum aluno
+     * (usado no combo do cadastro de aluno).
+     *
+     * @return instrumentos disponíveis.
+     */
+    List<Instrumento> listarDisponiveis();
 }

@@ -4,8 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Representa a especialização dos instrumentos de sopro.
@@ -16,8 +16,8 @@ import lombok.EqualsAndHashCode;
  */
 @Entity
 @Table(name = "tb_instrumento_sopro")
-@Data
-@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
 public abstract class InstrumentoSopro extends Instrumento {
 
     @Enumerated(EnumType.STRING)

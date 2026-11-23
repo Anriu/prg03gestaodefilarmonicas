@@ -1,0 +1,64 @@
+# prg03gestaodefilarmonicas — Gestão de Filarmônicas
+
+Backend em **Java + Spring Boot** para gestão de bandas filarmônicas: acervo de **instrumentos**, **pessoas** (alunos, músicos, monitores e maestros), **partituras**, **estantes** e **fardamento** (peças, fardas e entregas).
+
+As telas Swing foram removidas. O projeto contém apenas as camadas **Controller → Service → Repository → Entity**, prontas para receber uma nova interface.
+
+## Stack
+
+| Item | Tecnologia |
+|---|---|
+| Linguagem | **Java 25 LTS** |
+| Framework | Spring Boot 4.0.x (Spring Data JPA) |
+| Banco | PostgreSQL (Supabase) |
+| Produtividade | Lombok |
+| Build | Maven (wrapper `mvnw` incluso) |
+
+## Pré-requisitos
+
+- JDK 25
+- Acesso ao banco PostgreSQL/Supabase do projeto
+
+## Configuração do banco
+
+A conexão com o Supabase (URL, usuário e senha) fica em `src/main/resources/application.properties`.
+Com `ddl-auto=update`, o Hibernate cria e atualiza as tabelas automaticamente ao iniciar.
+
+## Executando
+
+```bash
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+./mvnw test                   # verifica se o contexto Spring sobe
+```
+
+Ou pelo NetBeans: *Run Project* (classe principal `br.com.ifba.Application`).
+
+## Estrutura
+
+```
+br.com.ifba
+├── Application.java          inicializa o Spring Boot
+├── infrastructure/           entidade base, GenericService e GenericController
+├── instrumento/              entity · repository · service · controller
+├── pessoa/                   entity · repository · service · controller
+├── material/                 partituras e estantes
+└── fardamento/               peças, fardas e entregas
+```
+
+## Módulos
+
+| Módulo | Entidades com repository + service + controller |
+|---|---|
+| instrumento | `Instrumento` (madeira, metal, percussão) |
+| pessoa | `Pessoa` (aluno, músico, monitor, maestro) |
+| material | `Partitura`, `Estante` |
+| fardamento | `PecaFardamento`, `Farda`, `EntregaFarda` |
+
+## Documentação
+
+- [docs/ARQUITETURA.md](docs/ARQUITETURA.md) — camadas, classes genéricas e operações de cada módulo
+- [docs/DOMINIO_E_DADOS.md](docs/DOMINIO_E_DADOS.md) — entidades, tabelas e regras de negócio
+
+## Autor
+
+Projeto acadêmico — IFBA, disciplina PRG03. Autor: **anriu**.

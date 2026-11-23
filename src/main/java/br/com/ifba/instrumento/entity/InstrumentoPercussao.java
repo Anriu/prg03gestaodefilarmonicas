@@ -2,8 +2,8 @@ package br.com.ifba.instrumento.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Representa os instrumentos pertencentes à família da percussão.
@@ -12,8 +12,8 @@ import lombok.EqualsAndHashCode;
  */
 @Entity
 @Table(name = "tb_instrumento_percussao")
-@Data
-@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
 public class InstrumentoPercussao extends Instrumento {
 
     private String tipoPele;
