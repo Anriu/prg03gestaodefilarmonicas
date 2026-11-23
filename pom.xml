@@ -6,37 +6,50 @@
 
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Herda configurações padrão e gerenciamento de versões do Spring Boot -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>4.0.6</version>
-        <relativePath/> 
+        <relativePath/>
     </parent>
 
+    <!-- Identificação do projeto -->
     <groupId>br.com.ifba.prg3gestaodefilarmonicas</groupId>
     <artifactId>prg3gestaodefilarmonicas</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>prg03gestaodefilarmonicas</name>
 
     <properties>
+        <!-- Versão do Java utilizada na compilação -->
         <java.version>25</java.version>
 
+        <!-- Classe principal com o método main que inicializa o Spring Boot -->
         <start-class>br.com.ifba.Application</start-class>
     </properties>
 
     <dependencies>
 
+        <!-- ADICIONADO: Essencial para criar APIs REST (@RestController, @GetMapping, ResponseEntity, JSON e servidor Tomcat) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Persistência de dados com Spring Data JPA e Hibernate -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
+        <!-- Driver JDBC para conexão com o banco de dados PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope> 
+            <scope>runtime</scope>
         </dependency>
 
+        <!-- Reinicialização automática da aplicação ao salvar alterações no código durante o desenvolvimento -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
@@ -44,12 +57,14 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Reduz código repetitivo (getters, setters, construtores como @RequiredArgsConstructor) -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
 
+        <!-- Dependências para testes automatizados (JUnit, Mockito, etc.) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -60,6 +75,7 @@
     <build>
         <plugins>
 
+            <!-- Plugin responsável por empacotar a aplicação como um JAR executável do Spring Boot -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -74,6 +90,7 @@
                 </configuration>
             </plugin>
 
+            <!-- Configura o compilador para processar as anotações do Lombok antes de compilar -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

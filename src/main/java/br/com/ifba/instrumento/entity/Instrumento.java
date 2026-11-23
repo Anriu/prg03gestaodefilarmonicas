@@ -1,6 +1,8 @@
 package br.com.ifba.instrumento.entity;
 
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
@@ -25,6 +27,17 @@ import lombok.Setter;
 @Inheritance(strategy = InheritanceType.JOINED)
 @Getter
 @Setter
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXISTING_PROPERTY,
+        property = "tipo",
+        visible = true
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = InstrumentoMadeira.class, name = "Madeira"),
+        @JsonSubTypes.Type(value = InstrumentoMetal.class, name = "Metal"),
+        @JsonSubTypes.Type(value = InstrumentoPercussao.class, name = "Percussão")
+})
 public abstract class Instrumento extends PersistenceEntity {
 
     private String nome;

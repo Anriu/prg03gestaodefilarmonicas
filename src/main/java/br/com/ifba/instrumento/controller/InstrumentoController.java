@@ -1,37 +1,76 @@
 package br.com.ifba.instrumento.controller;
 
-import br.com.ifba.infrastructure.controller.GenericController;
-import br.com.ifba.infrastructure.service.GenericService;
 import br.com.ifba.instrumento.entity.Instrumento;
 import br.com.ifba.instrumento.service.InstrumentoIService;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 /**
- * Controller responsável por intermediar as requisições
+ * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de Instrumento.
  *
  * @author anriu
  */
-@Controller
+
+@RestController
+@RequestMapping(path = "/instrumentos")
 @RequiredArgsConstructor
-public class InstrumentoController extends GenericController<Instrumento> implements InstrumentoIController {
+public class InstrumentoController {
 
     private final InstrumentoIService instrumentoService;
 
-    @Override
-    protected GenericService<Instrumento> getService() {
-        return instrumentoService;
+    /**
+     * Lista todos os instrumentos cadastrados na base de dados.
+     * @return uma entidade de resposta genérica.
+     */
+    @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> findAll() {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(instrumentoService.findAll());
     }
 
     /**
-     * Faltava na classe: a interface {@link InstrumentoIController} declara o
-     * método, e sem ele o projeto não compilava.
+     * Lista apenas os instrumentos disponíveis.
+     * @return uma entidade de resposta genérica.
      */
-    @Override
-    public List<Instrumento> listarDisponiveis() {
-        return instrumentoService.listarDisponiveis();
+    @GetMapping(path = "/listardisponiveis", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> listarDisponiveis() {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(instrumentoService.listarDisponiveis());
     }
 
+    /**
+     * Salva um novo instrumento na base de dados.
+     * @param instrumento objeto enviado no corpo da requisição (JSON).
+     * @return o instrumento salvo com status 201 (Created).
+     */
+    @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> save(@RequestBody Instrumento instrumento) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(instrumentoService.save(instrumento));
+    }
+
+    /**
+     * Atualiza um instrumento existente.
+     * @param instrumento objeto atualizado enviado no corpo da requisição.
+     * @return status 204 (No Content) ou o objeto atualizado.
+     */
+    @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> update(@RequestBody Instrumento instrumento) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(instrumentoService.update(instrumento));
+    }
+
+    /**
+     * Deleta um instrumento da base de dados.
+     * Rota: DELETE http://localhost:8080/instrumentos/delete
+     */
+    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> delete(@RequestBody Instrumento instrumento) {
+        instrumentoService.delete(instrumento);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
 }
