@@ -58,7 +58,7 @@ public class PessoaPostRequestDto {
 
     /** Valor da bolsa (monitor). */
     @JsonProperty(value = "bolsa")
-    private double bolsa;
+    private Double bolsa;
 
     /** Contrato (maestro). */
     @JsonProperty(value = "contrato")
@@ -66,7 +66,7 @@ public class PessoaPostRequestDto {
 
     /** Salário (maestro). */
     @JsonProperty(value = "salario")
-    private double salario;
+    private Double salario;
 
     /**
      * Define qual subclasse de {@link Pessoa} será criada a partir do campo {@code tipo}.

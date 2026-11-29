@@ -26,7 +26,9 @@ public class ObjectMapperUtil {
                 .setAmbiguityIgnored(true)
                 .setMatchingStrategy(MatchingStrategies.STRICT)
                 .setFieldMatchingEnabled(true)
-                .setFieldAccessLevel(Configuration.AccessLevel.PRIVATE);
+                .setFieldAccessLevel(Configuration.AccessLevel.PRIVATE)
+                // Campos nulos no DTO não sobrescrevem o destino (ex.: Boolean null -> boolean false).
+                .setSkipNullEnabled(true);
     }
 
     /**

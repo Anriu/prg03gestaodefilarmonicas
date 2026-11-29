@@ -4,8 +4,12 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -95,6 +99,34 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         logger.error(mensagemErro, exception);
 
         return construirMensagemDeErro(exception, mensagemErro, HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    /**
+     * Erros tratados pelo próprio Spring (JSON malformado, enum inválido, parâmetro
+     * com tipo errado...). Sobrescrito para que também usem o formato {@link ErrorResponse},
+     * em vez do formato padrão do Spring.
+     */
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(
+            final Exception exception,
+            final Object body,
+            final HttpHeaders headers,
+            final HttpStatusCode statusCode,
+            final WebRequest request) {
+
+        String mensagemErro;
+        if (exception instanceof HttpMessageNotReadableException) {
+            mensagemErro = "Corpo da requisição inválido: verifique o JSON enviado (tipos, valores de enum e datas).";
+        } else if (body instanceof ProblemDetail problemDetail && problemDetail.getDetail() != null) {
+            mensagemErro = problemDetail.getDetail();
+        } else {
+            mensagemErro = exception.getMessage();
+        }
+
+        logger.warn(mensagemErro, exception);
+
+        ErrorResponse errorResponse = new ErrorResponse(statusCode.value(), mensagemErro);
+        return ResponseEntity.status(statusCode).headers(headers).body(errorResponse);
     }
 
     /**

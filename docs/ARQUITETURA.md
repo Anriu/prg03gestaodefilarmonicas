@@ -84,7 +84,7 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 
 ```json
 // /instrumentos/save
-{ "tipo": "Madeira", "nome": "Clarinete", "estadoConservacao": "Funcionando", "tonalidade": "SI_BEMOL", "tipoPalheta": "Palheta Simples" }
+{ "tipo": "Madeira", "nome": "Clarinete", "estadoConservacao": "Funcionando", "tonalidade": "Si Bemol", "tipoPalheta": "Palheta Simples" }
 
 // /pessoas/save
 { "tipo": "Aluno", "nome": "Maria Souza", "cpf": "12345678909", "dataNascimento": "21/05/2010", "matricula": "2026-001", "instrumentoId": 1, "monitorId": 3 }
@@ -101,6 +101,8 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 
 No `PUT`, envie o mesmo corpo com o `id` do registro.
 
+**Enums:** `tonalidade` usa o nome amigável (`"Dó"`, `"Si Bemol"`, `"Mi Bemol"`, `"Fá"`), porque o enum `Tonalidade` sobrescreve o `toString()`. Os demais enums usam o nome da constante (`"BLUSA"`, `"DISPONIVEL"`, `"MASCULINA"`).
+
 ## Tratamento de exceções
 
 O `ApiExceptionHandler` (`@RestControllerAdvice`) intercepta as exceções lançadas durante a requisição e devolve sempre o mesmo formato:
@@ -114,7 +116,7 @@ O `ApiExceptionHandler` (`@RestControllerAdvice`) intercepta as exceções lanç
 | `BusinessException` | 400 | excluir instrumento em uso; `tipo` inválido; trocar o tipo no update; monitor que não é Monitor; entrega sem músico ou com datas incoerentes |
 | `NotFoundException` | 404 | `findById`, `update` ou `delete` com ID inexistente; ID de relacionamento inexistente |
 | `DataIntegrityViolationException` | 409 | excluir registro vinculado a outros (ex.: peça usada numa farda) |
-| Erros do Spring (JSON inválido, parâmetro com tipo errado) | 400 | tratados pelo `ResponseEntityExceptionHandler` |
+| Erros do Spring (JSON inválido, enum inválido, parâmetro com tipo errado) | 400 | tratados pelo `ResponseEntityExceptionHandler` e devolvidos no mesmo formato (`handleExceptionInternal`) |
 | Qualquer outra | 500 | mensagem genérica; detalhes só no log |
 
 O stack trace só vai na resposta se `server.error.include-exception=true` estiver no `application.properties`.

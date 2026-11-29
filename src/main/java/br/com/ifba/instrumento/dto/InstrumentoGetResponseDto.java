@@ -47,7 +47,7 @@ public class InstrumentoGetResponseDto {
     @JsonProperty(value = "estadoConservacao")
     private String estadoConservacao;
 
-    /** Tonalidade (madeira e metal): DO, SI_BEMOL, MI_BEMOL ou FA. */
+    /** Tonalidade (madeira e metal): "Dó", "Si Bemol", "Mi Bemol" ou "Fá". */
     @JsonProperty(value = "tonalidade")
     private Tonalidade tonalidade;
 

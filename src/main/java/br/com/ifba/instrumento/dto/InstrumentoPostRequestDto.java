@@ -47,7 +47,7 @@ public class InstrumentoPostRequestDto {
     @JsonProperty(value = "estadoConservacao")
     private String estadoConservacao;
 
-    /** Tonalidade (madeira e metal): DO, SI_BEMOL, MI_BEMOL ou FA. */
+    /** Tonalidade (madeira e metal): "Dó", "Si Bemol", "Mi Bemol" ou "Fá". */
     @JsonProperty(value = "tonalidade")
     private Tonalidade tonalidade;
 
@@ -59,9 +59,9 @@ public class InstrumentoPostRequestDto {
     @JsonProperty(value = "qtdPistoes")
     private Integer qtdPistoes;
 
-    /** Se possui rotor (metal). Padrão false. */
+    /** Se possui rotor (metal). Se não for enviado, fica false. */
     @JsonProperty(value = "possuiRotor")
-    private boolean possuiRotor;
+    private Boolean possuiRotor;
 
     /** Tipo de pele (percussão). */
     @JsonProperty(value = "tipoPele")
