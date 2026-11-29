@@ -1,8 +1,12 @@
 package br.com.ifba.fardamento.controller;
 
+import br.com.ifba.fardamento.dto.PecaFardamentoGetResponseDto;
+import br.com.ifba.fardamento.dto.PecaFardamentoPostRequestDto;
+import br.com.ifba.fardamento.dto.PecaFardamentoPutRequestDto;
 import br.com.ifba.fardamento.entity.PecaFardamento;
 import br.com.ifba.fardamento.entity.TipoPecaFardamento;
 import br.com.ifba.fardamento.service.PecaFardamentoIService;
+import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -12,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 /**
  * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de PecaFardamento.
+ *
+ * <p>Recebe e devolve apenas DTOs: a entidade nunca sai da API.
+ * A conversão é feita pelo {@link ObjectMapperUtil}.</p>
  *
  * @author anriu
  */
@@ -23,89 +30,102 @@ public class PecaFardamentoController {
 
     private final PecaFardamentoIService pecaFardamentoService;
 
+    private final ObjectMapperUtil objectMapperUtil;
+
     /**
-     * Lista todas as peças de fardamento cadastradas na base de dados.
+     * Lista as peça de fardamentos cadastradas na base de dados.
      * Rota: GET http://localhost:8080/pecasfardamento/findall
-     * @return uma entidade de resposta genérica.
+     * @return lista de {@link PecaFardamentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findAll() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(pecaFardamentoService.findAll());
+                .body(objectMapperUtil.mapAll(
+                        this.pecaFardamentoService.findAll(),
+                        PecaFardamentoGetResponseDto.class));
     }
 
     /**
      * Busca uma peça de fardamento pelo ID.
      * Rota: GET http://localhost:8080/pecasfardamento/findbyid/{id}
      * @param id identificador informado na URL.
-     * @return a peça com status 200 (OK) ou 404 (Not Found) se não existir.
+     * @return o {@link PecaFardamentoGetResponseDto} com status 200 (OK), ou 404 (Not Found) se não existir.
      */
     @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findById(@PathVariable("id") Long id) {
-        PecaFardamento peca = pecaFardamentoService.findById(id);
-        if (peca == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(peca);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.pecaFardamentoService.findById(id),
+                        PecaFardamentoGetResponseDto.class));
     }
 
     /**
      * Busca peças pelo tipo.
-     * Rota: GET http://localhost:8080/pecasfardamento/findbytipopeca?tipoPeca=BLUSA
-     * @param tipoPeca tipo informado como parâmetro da URL (nome da constante do enum).
-     * @return lista de peças com status 200 (OK).
+     * Rota: GET http://localhost:8080/pecasfardamento/findbytipopeca?tipoPeca=...
+     * @param tipoPeca tipo da peça (ex.: BLUSA).
+     * @return lista de {@link PecaFardamentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findbytipopeca", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findByTipoPeca(@RequestParam("tipoPeca") TipoPecaFardamento tipoPeca) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(pecaFardamentoService.findByTipoPeca(tipoPeca));
+                .body(objectMapperUtil.mapAll(
+                        this.pecaFardamentoService.findByTipoPeca(tipoPeca),
+                        PecaFardamentoGetResponseDto.class));
     }
 
     /**
      * Busca peças pelo tamanho.
-     * Rota: GET http://localhost:8080/pecasfardamento/findbytamanho?tamanho=M
-     * @param tamanho tamanho informado como parâmetro da URL.
-     * @return lista de peças com status 200 (OK).
+     * Rota: GET http://localhost:8080/pecasfardamento/findbytamanho?tamanho=...
+     * @param tamanho tamanho (ex.: M).
+     * @return lista de {@link PecaFardamentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findbytamanho", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findByTamanho(@RequestParam("tamanho") String tamanho) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(pecaFardamentoService.findByTamanho(tamanho));
+                .body(objectMapperUtil.mapAll(
+                        this.pecaFardamentoService.findByTamanho(tamanho),
+                        PecaFardamentoGetResponseDto.class));
     }
 
     /**
      * Salva uma nova peça de fardamento na base de dados.
      * Rota: POST http://localhost:8080/pecasfardamento/save
-     * @param peca objeto enviado no corpo da requisição (JSON).
-     * @return a peça salva com status 201 (Created).
+     * @param pecaFardamentoPostRequestDto dados recebidos no corpo da requisição (JSON), sem o id.
+     * @return o {@link PecaFardamentoGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody PecaFardamento peca) {
+    public ResponseEntity<?> save(@RequestBody PecaFardamentoPostRequestDto pecaFardamentoPostRequestDto) {
+        PecaFardamento pecaFardamento = objectMapperUtil.map(pecaFardamentoPostRequestDto, PecaFardamento.class);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(pecaFardamentoService.save(peca));
+                .body(objectMapperUtil.map(
+                        pecaFardamentoService.save(pecaFardamento),
+                        PecaFardamentoGetResponseDto.class));
     }
 
     /**
      * Atualiza uma peça de fardamento existente.
      * Rota: PUT http://localhost:8080/pecasfardamento/update
-     * @param peca objeto atualizado enviado no corpo da requisição (com "id").
-     * @return a peça atualizada com status 200 (OK).
+     * @param pecaFardamentoPutRequestDto dados recebidos no corpo da requisição (JSON), com o id.
+     * @return o {@link PecaFardamentoGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody PecaFardamento peca) {
+    public ResponseEntity<?> update(@RequestBody PecaFardamentoPutRequestDto pecaFardamentoPutRequestDto) {
+        PecaFardamento pecaFardamento = objectMapperUtil.map(pecaFardamentoPutRequestDto, PecaFardamento.class);
         return ResponseEntity.status(HttpStatus.OK)
-                .body(pecaFardamentoService.update(peca));
+                .body(objectMapperUtil.map(
+                        pecaFardamentoService.update(pecaFardamento),
+                        PecaFardamentoGetResponseDto.class));
     }
 
     /**
      * Deleta uma peça de fardamento da base de dados.
-     * Rota: DELETE http://localhost:8080/pecasfardamento/delete
-     * @param peca objeto a remover, enviado no corpo da requisição (com "id").
-     * @return status 200 (OK).
+     * Rota: DELETE http://localhost:8080/pecasfardamento/delete/{id}
+     * @param id identificador informado na URL.
+     * @return status 200 (OK), ou 404 (Not Found) se não existir.
      */
-    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> delete(@RequestBody PecaFardamento peca) {
-        pecaFardamentoService.delete(peca);
+    @DeleteMapping(path = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        this.pecaFardamentoService.delete(this.pecaFardamentoService.findById(id));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

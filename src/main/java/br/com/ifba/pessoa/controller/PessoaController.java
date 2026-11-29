@@ -1,5 +1,9 @@
 package br.com.ifba.pessoa.controller;
 
+import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
+import br.com.ifba.pessoa.dto.PessoaGetResponseDto;
+import br.com.ifba.pessoa.dto.PessoaPostRequestDto;
+import br.com.ifba.pessoa.dto.PessoaPutRequestDto;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.pessoa.service.PessoaIService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
  * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de Pessoa.
  *
+ * <p>Recebe e devolve apenas DTOs: a entidade nunca sai da API.
+ * A conversão é feita pelo {@link ObjectMapperUtil}.</p>
+ *
  * @author anriu
  */
 
@@ -22,65 +29,74 @@ public class PessoaController {
 
     private final PessoaIService pessoaService;
 
+    private final ObjectMapperUtil objectMapperUtil;
+
     /**
-     * Lista todas as pessoas cadastradas na base de dados.
+     * Lista as pessoas cadastradas na base de dados.
      * Rota: GET http://localhost:8080/pessoas/findall
-     * @return uma entidade de resposta genérica.
+     * @return lista de {@link PessoaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findAll() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(pessoaService.findAll());
+                .body(objectMapperUtil.mapAll(
+                        this.pessoaService.findAll(),
+                        PessoaGetResponseDto.class));
     }
 
     /**
      * Busca uma pessoa pelo ID.
      * Rota: GET http://localhost:8080/pessoas/findbyid/{id}
      * @param id identificador informado na URL.
-     * @return a pessoa com status 200 (OK) ou 404 (Not Found) se não existir.
+     * @return o {@link PessoaGetResponseDto} com status 200 (OK), ou 404 (Not Found) se não existir.
      */
     @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findById(@PathVariable("id") Long id) {
-        Pessoa pessoa = pessoaService.findById(id);
-        if (pessoa == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(pessoa);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.pessoaService.findById(id),
+                        PessoaGetResponseDto.class));
     }
 
     /**
      * Salva uma nova pessoa na base de dados.
      * Rota: POST http://localhost:8080/pessoas/save
-     * @param pessoa objeto enviado no corpo da requisição (JSON), com o campo "tipo".
-     * @return a pessoa salva com status 201 (Created).
+     * @param pessoaPostRequestDto dados recebidos no corpo da requisição (JSON), sem o id.
+     * @return o {@link PessoaGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody Pessoa pessoa) {
+    public ResponseEntity<?> save(@RequestBody PessoaPostRequestDto pessoaPostRequestDto) {
+        Pessoa pessoa = objectMapperUtil.map(pessoaPostRequestDto, pessoaPostRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(pessoaService.save(pessoa));
+                .body(objectMapperUtil.map(
+                        pessoaService.save(pessoa, pessoaPostRequestDto.getInstrumentoId(), pessoaPostRequestDto.getMonitorId()),
+                        PessoaGetResponseDto.class));
     }
 
     /**
      * Atualiza uma pessoa existente.
      * Rota: PUT http://localhost:8080/pessoas/update
-     * @param pessoa objeto atualizado enviado no corpo da requisição (com "id").
-     * @return a pessoa atualizada com status 200 (OK).
+     * @param pessoaPutRequestDto dados recebidos no corpo da requisição (JSON), com o id.
+     * @return o {@link PessoaGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody Pessoa pessoa) {
+    public ResponseEntity<?> update(@RequestBody PessoaPutRequestDto pessoaPutRequestDto) {
+        Pessoa pessoa = objectMapperUtil.map(pessoaPutRequestDto, pessoaPutRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.OK)
-                .body(pessoaService.update(pessoa));
+                .body(objectMapperUtil.map(
+                        pessoaService.update(pessoa, pessoaPutRequestDto.getInstrumentoId(), pessoaPutRequestDto.getMonitorId()),
+                        PessoaGetResponseDto.class));
     }
 
     /**
      * Deleta uma pessoa da base de dados.
-     * Rota: DELETE http://localhost:8080/pessoas/delete
-     * @param pessoa objeto a remover, enviado no corpo da requisição (com "id").
-     * @return status 200 (OK).
+     * Rota: DELETE http://localhost:8080/pessoas/delete/{id}
+     * @param id identificador informado na URL.
+     * @return status 200 (OK), ou 404 (Not Found) se não existir.
      */
-    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> delete(@RequestBody Pessoa pessoa) {
-        pessoaService.delete(pessoa);
+    @DeleteMapping(path = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        this.pessoaService.delete(this.pessoaService.findById(id));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

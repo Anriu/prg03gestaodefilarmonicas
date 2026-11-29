@@ -1,0 +1,125 @@
+package br.com.ifba.infrastructure.exception;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+/**
+ * Tratamento global de exceções: intercepta as exceções lançadas pelos
+ * controllers e devolve uma resposta JSON padronizada ({@link ErrorResponse}).
+ *
+ * <p>Estender {@link ResponseEntityExceptionHandler} faz com que os erros do
+ * próprio Spring (JSON malformado, parâmetro com tipo errado...) também
+ * recebam o status correto.</p>
+ *
+ * @author anriu
+ */
+@RestControllerAdvice
+public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+    /**
+     * Define se o stack trace deve ser enviado ao cliente.
+     * Padrão {@code false}: detalhes internos ficam só no log.
+     */
+    @Value("${server.error.include-exception:false}")
+    private boolean printStackTrace;
+
+    /**
+     * Regra de negócio violada → 400 (Bad Request).
+     */
+    @ExceptionHandler(BusinessException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<Object> handleBusinessException(
+            final BusinessException businessException,
+            final WebRequest request) {
+
+        final String mensagemErro = businessException.getMessage();
+
+        logger.error(mensagemErro, businessException);
+
+        return construirMensagemDeErro(businessException, mensagemErro, HttpStatus.BAD_REQUEST, request);
+    }
+
+    /**
+     * Recurso inexistente → 404 (Not Found).
+     */
+    @ExceptionHandler(NotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResponseEntity<Object> handleNotFoundException(
+            final NotFoundException notFoundException,
+            final WebRequest request) {
+
+        final String mensagemErro = notFoundException.getMessage();
+
+        logger.error(mensagemErro, notFoundException);
+
+        return construirMensagemDeErro(notFoundException, mensagemErro, HttpStatus.NOT_FOUND, request);
+    }
+
+    /**
+     * Violação de chave estrangeira (ex.: excluir peça usada numa farda) → 409 (Conflict).
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseEntity<Object> handleDataIntegrityViolationException(
+            final DataIntegrityViolationException exception,
+            final WebRequest request) {
+
+        final String mensagemErro =
+                "Operação não permitida: o registro está vinculado a outros cadastros.";
+
+        logger.error(mensagemErro, exception);
+
+        return construirMensagemDeErro(exception, mensagemErro, HttpStatus.CONFLICT, request);
+    }
+
+    /**
+     * Qualquer outro erro inesperado → 500 (Internal Server Error).
+     */
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ResponseEntity<Object> handleAllUncaughtException(
+            final Exception exception,
+            final WebRequest request) {
+
+        final String mensagemErro = "Ocorreu um erro inesperado no servidor.";
+
+        logger.error(mensagemErro, exception);
+
+        return construirMensagemDeErro(exception, mensagemErro, HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    /**
+     * Constrói a resposta de erro. Reutilizado por todos os handlers da classe.
+     *
+     * @param exception  exceção capturada.
+     * @param message    mensagem enviada ao cliente.
+     * @param httpStatus status HTTP da resposta.
+     * @param request    requisição que gerou o erro.
+     * @return resposta com o {@link ErrorResponse} no corpo.
+     */
+    private ResponseEntity<Object> construirMensagemDeErro(
+            final Exception exception,
+            final String message,
+            final HttpStatus httpStatus,
+            final WebRequest request) {
+
+        ErrorResponse errorResponse = new ErrorResponse(httpStatus.value(), message);
+
+        if (this.printStackTrace) {
+            StringWriter stackTrace = new StringWriter();
+            exception.printStackTrace(new PrintWriter(stackTrace));
+            errorResponse.setStackTrace(stackTrace.toString());
+        }
+
+        return ResponseEntity.status(httpStatus).body(errorResponse);
+    }
+}

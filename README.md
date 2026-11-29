@@ -11,7 +11,7 @@ As telas Swing foram removidas: o projeto agora é uma **API REST**, com as cama
 | Linguagem | **Java 25 LTS** |
 | Framework | Spring Boot 4.0.x (Spring Data JPA) |
 | Banco | PostgreSQL (Supabase) |
-| Produtividade | Lombok |
+| Produtividade | Lombok · ModelMapper (conversão entidade ↔ DTO) |
 | Build | Maven (wrapper `mvnw` incluso) |
 
 ## Pré-requisitos
@@ -39,9 +39,9 @@ Ou pelo NetBeans: *Run Project* (classe principal `br.com.ifba.Application`).
 ```
 br.com.ifba
 ├── Application.java          inicializa o Spring Boot
-├── infrastructure/           entidade base e GenericService
-├── instrumento/              entity · repository · service · controller
-├── pessoa/                   entity · repository · service · controller
+├── infrastructure/           entidade base, GenericService, ObjectMapperUtil e exceções
+├── instrumento/              entity · repository · service · dto · controller
+├── pessoa/                   entity · repository · service · dto · controller
 ├── material/                 partituras e estantes
 └── fardamento/               peças, fardas e entregas
 ```

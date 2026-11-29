@@ -1,5 +1,9 @@
 package br.com.ifba.instrumento.controller;
 
+import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
+import br.com.ifba.instrumento.dto.InstrumentoGetResponseDto;
+import br.com.ifba.instrumento.dto.InstrumentoPostRequestDto;
+import br.com.ifba.instrumento.dto.InstrumentoPutRequestDto;
 import br.com.ifba.instrumento.entity.Instrumento;
 import br.com.ifba.instrumento.service.InstrumentoIService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
  * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de Instrumento.
  *
+ * <p>Recebe e devolve apenas DTOs: a entidade nunca sai da API.
+ * A conversão é feita pelo {@link ObjectMapperUtil}.</p>
+ *
  * @author anriu
  */
 
@@ -22,70 +29,87 @@ public class InstrumentoController {
 
     private final InstrumentoIService instrumentoService;
 
+    private final ObjectMapperUtil objectMapperUtil;
+
     /**
-     * Lista todos os instrumentos cadastrados na base de dados.
-     * @return uma entidade de resposta genérica.
+     * Lista os instrumentos cadastrados na base de dados.
+     * Rota: GET http://localhost:8080/instrumentos/findall
+     * @return lista de {@link InstrumentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findAll() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(instrumentoService.findAll());
+                .body(objectMapperUtil.mapAll(
+                        this.instrumentoService.findAll(),
+                        InstrumentoGetResponseDto.class));
     }
 
     /**
      * Busca um instrumento pelo ID.
      * Rota: GET http://localhost:8080/instrumentos/findbyid/{id}
      * @param id identificador informado na URL.
-     * @return o instrumento com status 200 (OK) ou 404 (Not Found) se não existir.
+     * @return o {@link InstrumentoGetResponseDto} com status 200 (OK), ou 404 (Not Found) se não existir.
      */
     @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findById(@PathVariable("id") Long id) {
-        Instrumento instrumento = instrumentoService.findById(id);
-        if (instrumento == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(instrumento);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.instrumentoService.findById(id),
+                        InstrumentoGetResponseDto.class));
     }
 
     /**
-     * Lista apenas os instrumentos disponíveis.
-     * @return uma entidade de resposta genérica.
+     * Lista apenas os instrumentos disponíveis (sem aluno).
+     * Rota: GET http://localhost:8080/instrumentos/listardisponiveis
+     * @return lista de {@link InstrumentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/listardisponiveis", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> listarDisponiveis() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(instrumentoService.listarDisponiveis());
+                .body(objectMapperUtil.mapAll(
+                        this.instrumentoService.listarDisponiveis(),
+                        InstrumentoGetResponseDto.class));
     }
 
     /**
      * Salva um novo instrumento na base de dados.
-     * @param instrumento objeto enviado no corpo da requisição (JSON).
-     * @return o instrumento salvo com status 201 (Created).
+     * Rota: POST http://localhost:8080/instrumentos/save
+     * @param instrumentoPostRequestDto dados recebidos no corpo da requisição (JSON), sem o id.
+     * @return o {@link InstrumentoGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody Instrumento instrumento) {
+    public ResponseEntity<?> save(@RequestBody InstrumentoPostRequestDto instrumentoPostRequestDto) {
+        Instrumento instrumento = objectMapperUtil.map(instrumentoPostRequestDto, instrumentoPostRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(instrumentoService.save(instrumento));
+                .body(objectMapperUtil.map(
+                        instrumentoService.save(instrumento),
+                        InstrumentoGetResponseDto.class));
     }
 
     /**
      * Atualiza um instrumento existente.
-     * @param instrumento objeto atualizado enviado no corpo da requisição.
-     * @return status 204 (No Content) ou o objeto atualizado.
+     * Rota: PUT http://localhost:8080/instrumentos/update
+     * @param instrumentoPutRequestDto dados recebidos no corpo da requisição (JSON), com o id.
+     * @return o {@link InstrumentoGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody Instrumento instrumento) {
+    public ResponseEntity<?> update(@RequestBody InstrumentoPutRequestDto instrumentoPutRequestDto) {
+        Instrumento instrumento = objectMapperUtil.map(instrumentoPutRequestDto, instrumentoPutRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.OK)
-                .body(instrumentoService.update(instrumento));
+                .body(objectMapperUtil.map(
+                        instrumentoService.update(instrumento),
+                        InstrumentoGetResponseDto.class));
     }
 
     /**
      * Deleta um instrumento da base de dados.
-     * Rota: DELETE http://localhost:8080/instrumentos/delete
+     * Rota: DELETE http://localhost:8080/instrumentos/delete/{id}
+     * @param id identificador informado na URL.
+     * @return status 200 (OK), ou 404 (Not Found) se não existir.
      */
-    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> delete(@RequestBody Instrumento instrumento) {
-        instrumentoService.delete(instrumento);
+    @DeleteMapping(path = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        this.instrumentoService.delete(this.instrumentoService.findById(id));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

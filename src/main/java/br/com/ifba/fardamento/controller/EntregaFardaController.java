@@ -1,7 +1,11 @@
 package br.com.ifba.fardamento.controller;
 
+import br.com.ifba.fardamento.dto.EntregaFardaGetResponseDto;
+import br.com.ifba.fardamento.dto.EntregaFardaPostRequestDto;
+import br.com.ifba.fardamento.dto.EntregaFardaPutRequestDto;
 import br.com.ifba.fardamento.entity.EntregaFarda;
 import br.com.ifba.fardamento.service.EntregaFardaIService;
+import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -11,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 /**
  * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de EntregaFarda.
+ *
+ * <p>Recebe e devolve apenas DTOs: a entidade nunca sai da API.
+ * A conversão é feita pelo {@link ObjectMapperUtil}.</p>
  *
  * @author anriu
  */
@@ -22,88 +29,101 @@ public class EntregaFardaController {
 
     private final EntregaFardaIService entregaFardaService;
 
+    private final ObjectMapperUtil objectMapperUtil;
+
     /**
-     * Lista todas as entregas de farda cadastradas na base de dados.
+     * Lista as entrega de fardas cadastradas na base de dados.
      * Rota: GET http://localhost:8080/entregasfarda/findall
-     * @return uma entidade de resposta genérica.
+     * @return lista de {@link EntregaFardaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findAll() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(entregaFardaService.findAll());
+                .body(objectMapperUtil.mapAll(
+                        this.entregaFardaService.findAll(),
+                        EntregaFardaGetResponseDto.class));
     }
 
     /**
      * Busca uma entrega de farda pelo ID.
      * Rota: GET http://localhost:8080/entregasfarda/findbyid/{id}
      * @param id identificador informado na URL.
-     * @return a entrega com status 200 (OK) ou 404 (Not Found) se não existir.
+     * @return o {@link EntregaFardaGetResponseDto} com status 200 (OK), ou 404 (Not Found) se não existir.
      */
     @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findById(@PathVariable("id") Long id) {
-        EntregaFarda entrega = entregaFardaService.findById(id);
-        if (entrega == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(entrega);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.entregaFardaService.findById(id),
+                        EntregaFardaGetResponseDto.class));
     }
 
     /**
      * Lista as entregas feitas a um músico.
-     * Rota: GET http://localhost:8080/entregasfarda/findbymusico?musicoId=1
-     * @param musicoId ID do músico informado como parâmetro da URL.
-     * @return lista de entregas com status 200 (OK).
+     * Rota: GET http://localhost:8080/entregasfarda/findbymusico?musicoId=...
+     * @param musicoId ID do músico.
+     * @return lista de {@link EntregaFardaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findbymusico", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findByMusico(@RequestParam("musicoId") Long musicoId) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(entregaFardaService.findByMusico(musicoId));
+                .body(objectMapperUtil.mapAll(
+                        this.entregaFardaService.findByMusico(musicoId),
+                        EntregaFardaGetResponseDto.class));
     }
 
     /**
      * Lista as entregas cuja devolução prevista já passou.
      * Rota: GET http://localhost:8080/entregasfarda/listardevolucoesatrasadas
-     * @return lista de entregas atrasadas com status 200 (OK).
+     * @return lista de {@link EntregaFardaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/listardevolucoesatrasadas", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> listarDevolucoesAtrasadas() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(entregaFardaService.listarDevolucoesAtrasadas());
+                .body(objectMapperUtil.mapAll(
+                        this.entregaFardaService.listarDevolucoesAtrasadas(),
+                        EntregaFardaGetResponseDto.class));
     }
 
     /**
-     * Registra uma nova entrega de farda.
+     * Salva uma nova entrega de farda na base de dados.
      * Rota: POST http://localhost:8080/entregasfarda/save
-     * @param entrega objeto enviado no corpo da requisição (JSON).
-     * @return a entrega salva com status 201 (Created).
+     * @param entregaFardaPostRequestDto dados recebidos no corpo da requisição (JSON), sem o id.
+     * @return o {@link EntregaFardaGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody EntregaFarda entrega) {
+    public ResponseEntity<?> save(@RequestBody EntregaFardaPostRequestDto entregaFardaPostRequestDto) {
+        EntregaFarda entregaFarda = objectMapperUtil.map(entregaFardaPostRequestDto, EntregaFarda.class);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(entregaFardaService.save(entrega));
+                .body(objectMapperUtil.map(
+                        entregaFardaService.save(entregaFarda, entregaFardaPostRequestDto.getMusicoId(), entregaFardaPostRequestDto.getPecaIds()),
+                        EntregaFardaGetResponseDto.class));
     }
 
     /**
      * Atualiza uma entrega de farda existente.
      * Rota: PUT http://localhost:8080/entregasfarda/update
-     * @param entrega objeto atualizado enviado no corpo da requisição (com "id").
-     * @return a entrega atualizada com status 200 (OK).
+     * @param entregaFardaPutRequestDto dados recebidos no corpo da requisição (JSON), com o id.
+     * @return o {@link EntregaFardaGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody EntregaFarda entrega) {
+    public ResponseEntity<?> update(@RequestBody EntregaFardaPutRequestDto entregaFardaPutRequestDto) {
+        EntregaFarda entregaFarda = objectMapperUtil.map(entregaFardaPutRequestDto, EntregaFarda.class);
         return ResponseEntity.status(HttpStatus.OK)
-                .body(entregaFardaService.update(entrega));
+                .body(objectMapperUtil.map(
+                        entregaFardaService.update(entregaFarda, entregaFardaPutRequestDto.getMusicoId(), entregaFardaPutRequestDto.getPecaIds()),
+                        EntregaFardaGetResponseDto.class));
     }
 
     /**
      * Deleta uma entrega de farda da base de dados.
-     * Rota: DELETE http://localhost:8080/entregasfarda/delete
-     * @param entrega objeto a remover, enviado no corpo da requisição (com "id").
-     * @return status 200 (OK).
+     * Rota: DELETE http://localhost:8080/entregasfarda/delete/{id}
+     * @param id identificador informado na URL.
+     * @return status 200 (OK), ou 404 (Not Found) se não existir.
      */
-    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> delete(@RequestBody EntregaFarda entrega) {
-        entregaFardaService.delete(entrega);
+    @DeleteMapping(path = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        this.entregaFardaService.delete(this.entregaFardaService.findById(id));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

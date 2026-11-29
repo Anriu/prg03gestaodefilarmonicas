@@ -1,5 +1,8 @@
 package br.com.ifba.infrastructure.service;
 
+import br.com.ifba.infrastructure.entity.PersistenceEntity;
+import br.com.ifba.infrastructure.exception.BusinessException;
+import br.com.ifba.infrastructure.exception.NotFoundException;
 import java.util.List;
 
 /**
@@ -8,7 +11,7 @@ import java.util.List;
  * @author anriu
  * @param <T> Tipo da entidade.
  */
-public interface GenericService<T> {
+public interface GenericService<T extends PersistenceEntity> {
 
     /**
      * Salva uma nova entidade.
@@ -30,7 +33,7 @@ public interface GenericService<T> {
      * Remove uma entidade.
      *
      * @param entity entidade a remover.
-     * @throws IllegalStateException se a entidade estiver em uso e não puder ser removida.
+     * @throws BusinessException se a entidade estiver em uso e não puder ser removida.
      */
     void delete(T entity);
 
@@ -45,7 +48,8 @@ public interface GenericService<T> {
      * Busca uma entidade pelo ID.
      *
      * @param id identificador.
-     * @return entidade encontrada ou {@code null} se não existir.
+     * @return entidade encontrada.
+     * @throws NotFoundException se não existir.
      */
     T findById(Long id);
 

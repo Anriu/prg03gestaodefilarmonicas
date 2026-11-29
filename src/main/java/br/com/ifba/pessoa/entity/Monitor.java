@@ -1,6 +1,5 @@
 package br.com.ifba.pessoa.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -23,8 +22,6 @@ import lombok.Setter;
 @Setter
 public class Monitor extends MusicoBanda {
 
-    // Ignorado no JSON: Monitor -> alunos -> monitor -> alunos... geraria recursão infinita.
-    @JsonIgnore
     @OneToMany(mappedBy = "monitor")
     private List<Aluno> alunos = new ArrayList<>();
 

@@ -1,5 +1,9 @@
 package br.com.ifba.material.controller;
 
+import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
+import br.com.ifba.material.dto.EstanteGetResponseDto;
+import br.com.ifba.material.dto.EstantePostRequestDto;
+import br.com.ifba.material.dto.EstantePutRequestDto;
 import br.com.ifba.material.entity.Estante;
 import br.com.ifba.material.service.EstanteIService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
  * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de Estante.
  *
+ * <p>Recebe e devolve apenas DTOs: a entidade nunca sai da API.
+ * A conversão é feita pelo {@link ObjectMapperUtil}.</p>
+ *
  * @author anriu
  */
 
@@ -22,77 +29,88 @@ public class EstanteController {
 
     private final EstanteIService estanteService;
 
+    private final ObjectMapperUtil objectMapperUtil;
+
     /**
-     * Lista todas as estantes cadastradas na base de dados.
+     * Lista as estantes cadastradas na base de dados.
      * Rota: GET http://localhost:8080/estantes/findall
-     * @return uma entidade de resposta genérica.
+     * @return lista de {@link EstanteGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findAll() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(estanteService.findAll());
+                .body(objectMapperUtil.mapAll(
+                        this.estanteService.findAll(),
+                        EstanteGetResponseDto.class));
     }
 
     /**
      * Busca uma estante pelo ID.
      * Rota: GET http://localhost:8080/estantes/findbyid/{id}
      * @param id identificador informado na URL.
-     * @return a estante com status 200 (OK) ou 404 (Not Found) se não existir.
+     * @return o {@link EstanteGetResponseDto} com status 200 (OK), ou 404 (Not Found) se não existir.
      */
     @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findById(@PathVariable("id") Long id) {
-        Estante estante = estanteService.findById(id);
-        if (estante == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(estante);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.estanteService.findById(id),
+                        EstanteGetResponseDto.class));
     }
 
     /**
      * Busca estantes pelo modelo.
      * Rota: GET http://localhost:8080/estantes/findbymodelo?modelo=...
-     * @param modelo modelo informado como parâmetro da URL.
-     * @return lista de estantes com status 200 (OK).
+     * @param modelo trecho do modelo.
+     * @return lista de {@link EstanteGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findbymodelo", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findByModelo(@RequestParam("modelo") String modelo) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(estanteService.findByModelo(modelo));
+                .body(objectMapperUtil.mapAll(
+                        this.estanteService.findByModelo(modelo),
+                        EstanteGetResponseDto.class));
     }
 
     /**
      * Salva uma nova estante na base de dados.
      * Rota: POST http://localhost:8080/estantes/save
-     * @param estante objeto enviado no corpo da requisição (JSON).
-     * @return a estante salva com status 201 (Created).
+     * @param estantePostRequestDto dados recebidos no corpo da requisição (JSON), sem o id.
+     * @return o {@link EstanteGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody Estante estante) {
+    public ResponseEntity<?> save(@RequestBody EstantePostRequestDto estantePostRequestDto) {
+        Estante estante = objectMapperUtil.map(estantePostRequestDto, Estante.class);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(estanteService.save(estante));
+                .body(objectMapperUtil.map(
+                        estanteService.save(estante),
+                        EstanteGetResponseDto.class));
     }
 
     /**
      * Atualiza uma estante existente.
      * Rota: PUT http://localhost:8080/estantes/update
-     * @param estante objeto atualizado enviado no corpo da requisição (com "id").
-     * @return a estante atualizada com status 200 (OK).
+     * @param estantePutRequestDto dados recebidos no corpo da requisição (JSON), com o id.
+     * @return o {@link EstanteGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody Estante estante) {
+    public ResponseEntity<?> update(@RequestBody EstantePutRequestDto estantePutRequestDto) {
+        Estante estante = objectMapperUtil.map(estantePutRequestDto, Estante.class);
         return ResponseEntity.status(HttpStatus.OK)
-                .body(estanteService.update(estante));
+                .body(objectMapperUtil.map(
+                        estanteService.update(estante),
+                        EstanteGetResponseDto.class));
     }
 
     /**
      * Deleta uma estante da base de dados.
-     * Rota: DELETE http://localhost:8080/estantes/delete
-     * @param estante objeto a remover, enviado no corpo da requisição (com "id").
-     * @return status 200 (OK).
+     * Rota: DELETE http://localhost:8080/estantes/delete/{id}
+     * @param id identificador informado na URL.
+     * @return status 200 (OK), ou 404 (Not Found) se não existir.
      */
-    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> delete(@RequestBody Estante estante) {
-        estanteService.delete(estante);
+    @DeleteMapping(path = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        this.estanteService.delete(this.estanteService.findById(id));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

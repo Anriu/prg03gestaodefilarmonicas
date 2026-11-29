@@ -1,6 +1,5 @@
 package br.com.ifba.infrastructure.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -21,8 +20,6 @@ import org.hibernate.proxy.HibernateProxy;
  * @author anriu
  */
 @MappedSuperclass
-// Ignora os campos internos dos proxies LAZY do Hibernate ao gerar o JSON.
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Getter
 @Setter
 public abstract class PersistenceEntity {

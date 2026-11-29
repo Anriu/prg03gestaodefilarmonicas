@@ -25,4 +25,24 @@ public interface EntregaFardaIService extends GenericService<EntregaFarda> {
      * @return entregas com devolução atrasada.
      */
     List<EntregaFarda> listarDevolucoesAtrasadas();
+
+    /**
+     * Registra uma entrega vinculando o músico e as peças informados pelos IDs.
+     *
+     * @param entrega  entrega a salvar.
+     * @param musicoId ID do músico que recebe as peças.
+     * @param pecaIds  IDs das peças entregues.
+     * @return entrega salva.
+     */
+    EntregaFarda save(EntregaFarda entrega, Long musicoId, List<Long> pecaIds);
+
+    /**
+     * Atualiza uma entrega vinculando o músico e as peças informados pelos IDs.
+     *
+     * @param entrega  entrega com o ID preenchido.
+     * @param musicoId ID do músico que recebe as peças.
+     * @param pecaIds  IDs das peças entregues.
+     * @return entrega atualizada.
+     */
+    EntregaFarda update(EntregaFarda entrega, Long musicoId, List<Long> pecaIds);
 }

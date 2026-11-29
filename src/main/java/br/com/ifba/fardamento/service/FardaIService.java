@@ -27,4 +27,22 @@ public interface FardaIService extends GenericService<Farda> {
      * @return fardas encontradas.
      */
     List<Farda> findByNome(String nome);
+
+    /**
+     * Salva uma farda vinculando as peças informadas pelos IDs.
+     *
+     * @param farda   farda a salvar.
+     * @param pecaIds IDs das peças; vazio/nulo para nenhuma.
+     * @return farda salva.
+     */
+    Farda save(Farda farda, List<Long> pecaIds);
+
+    /**
+     * Atualiza uma farda vinculando as peças informadas pelos IDs.
+     *
+     * @param farda   farda com o ID preenchido.
+     * @param pecaIds IDs das peças; vazio/nulo para nenhuma.
+     * @return farda atualizada.
+     */
+    Farda update(Farda farda, List<Long> pecaIds);
 }

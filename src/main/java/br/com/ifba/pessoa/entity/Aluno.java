@@ -2,7 +2,6 @@ package br.com.ifba.pessoa.entity;
 
 import br.com.ifba.instrumento.entity.Instrumento;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
@@ -31,7 +30,9 @@ public class Aluno extends Pessoa {
     @JoinColumn(name = "instrumento_id")
     private Instrumento instrumento;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // Carregado junto com o aluno (EAGER): o ObjectMapperUtil copia os campos diretamente
+    // e não conseguiria ler um proxy LAZY ao montar o DTO de resposta.
+    @ManyToOne
     @JoinColumn(name = "monitor_id")
     private Monitor monitor;
 }

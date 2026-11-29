@@ -5,7 +5,7 @@
 Aplicação em camadas com Spring Boot, organizada **por funcionalidade** (`instrumento`, `pessoa`, `material`, `fardamento`). Cada pacote repete as mesmas camadas:
 
 ```
-Controller (@RestController)                 → recebe a requisição HTTP e delega ao Service
+Controller (@RestController)                 → recebe/devolve DTOs e converte com o ObjectMapperUtil
         │
         ▼
 Service (XIService + XService)               → regras de negócio e transações
@@ -23,19 +23,40 @@ As telas Swing foram removidas. O sistema agora é uma **API REST**: qualquer cl
 
 | Camada | Pacote | Responsabilidade |
 |---|---|---|
-| **Controller** | `*.controller` | `@RestController` com os mappings HTTP (`@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`). Recebe a requisição, chama o Service e devolve `ResponseEntity` com o status HTTP. Não tem regra de negócio. |
-| **Service** | `*.service` | Contrato `XIService` + implementação `XService` (`@Service`). Regras de negócio e transações. |
+| **Controller** | `*.controller` | `@RestController` com os mappings HTTP. Recebe um DTO de entrada, converte para entidade com o `ObjectMapperUtil`, chama o Service e converte o resultado para um DTO de saída. Não tem regra de negócio. |
+| **DTO** | `*.dto` | Objetos de transferência: o que entra (`XPostRequestDto`, `XPutRequestDto`) e o que sai (`XGetResponseDto`). A entidade nunca é exposta na API. |
+| **Service** | `*.service` | Contrato `XIService` + implementação `XService` (`@Service`). Regras de negócio, transações e resolução dos relacionamentos recebidos por ID. |
 | **Repository** | `*.repository` | Interfaces `JpaRepository` com consultas derivadas e `@Query`. |
 | **Entity** | `*.entity` | Classes JPA e enums do domínio. |
 
-## Classes genéricas (`infrastructure`)
+## Classes de `infrastructure`
 
 | Classe | Papel |
 |---|---|
-| `PersistenceEntity` | Superclasse das entidades: `id` gerado por sequência e `equals`/`hashCode` pelo ID (seguro para o Hibernate). |
-| `GenericService<T>` / `GenericServiceImpl<T>` | CRUD padrão: `save`, `update`, `delete`, `findAll`, `findById` (`null` se não existir). Leituras em transação somente leitura e escritas em transação própria. Cada Service só informa o seu repositório em `getRepository()`. |
+| `entity.PersistenceEntity` | Superclasse das entidades: `id` gerado por sequência e `equals`/`hashCode` pelo ID. |
+| `service.GenericService<T>` / `GenericServiceImpl<T>` | CRUD padrão (`save`, `update`, `delete`, `findAll`, `findById`). `findById` e `update` lançam `NotFoundException` para ID inexistente. Também oferece `buscarRelacionado` e `buscarRelacionados`, que transformam IDs em entidades. |
+| `mapper.ObjectMapperUtil` | Conversão entidade ↔ DTO com a biblioteca **ModelMapper** (`map` e `mapAll`). |
+| `exception.BusinessException` | Regra de negócio violada → **400**. |
+| `exception.NotFoundException` | Registro inexistente → **404**. |
+| `exception.ErrorResponse` | Corpo JSON padrão dos erros (`timestamp`, `status`, `message`). |
+| `exception.ApiExceptionHandler` | `@RestControllerAdvice` que captura as exceções e monta a resposta de erro. |
 
-Para criar um CRUD novo: entity → repository → `XIService`/`XService` estendendo as genéricas → `XController` (`@RestController`) com os mappings.
+Para criar um CRUD novo: entity → repository → `XIService`/`XService` → DTOs (`XPostRequestDto`, `XPutRequestDto`, `XGetResponseDto`) → `XController`.
+
+## DTOs
+
+Cada recurso tem três DTOs:
+
+| DTO | Uso | Diferença |
+|---|---|---|
+| `XPostRequestDto` | corpo do `POST /save` | sem `id` (gerado pelo banco) |
+| `XPutRequestDto` | corpo do `PUT /update` | estende o Post e acrescenta o `id` |
+| `XGetResponseDto` | todas as respostas | dados que saem da API, com relacionamentos resumidos |
+
+**Relacionamentos por ID.** Na entrada, os vínculos chegam só como IDs (`instrumentoId`, `monitorId`, `musicoId`, `pecaIds`, `instrumentoIds`) e o Service busca as entidades. ID inexistente → 404. Na saída, o relacionamento vem resumido (`InstrumentoResumoResponseDto`, `PessoaResumoResponseDto`) ou completo, no caso das peças.
+
+**Herança (Instrumento e Pessoa).** As classes base são abstratas, então o campo `tipo` do DTO define a subclasse criada (método `classeEntidade()` do DTO):
+`Instrumento` → `"Madeira"`, `"Metal"`, `"Percussão"`; `Pessoa` → `"Aluno"`, `"Musico"`, `"Monitor"`, `"Maestro"`. Na resposta, campos que não pertencem ao tipo são omitidos. O tipo não pode ser alterado no `update`.
 
 ## Endpoints REST
 
@@ -44,10 +65,10 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
 | `GET` | `/{recurso}/findall` | — | `200` com a lista |
-| `GET` | `/{recurso}/findbyid/{id}` | — | `200` com o registro ou `404` se não existir |
-| `POST` | `/{recurso}/save` | JSON do registro | `201` com o registro salvo |
-| `PUT` | `/{recurso}/update` | JSON do registro com `id` | `200` com o registro atualizado |
-| `DELETE` | `/{recurso}/delete` | JSON com o `id` | `200` |
+| `GET` | `/{recurso}/findbyid/{id}` | — | `200`, ou `404` se não existir |
+| `POST` | `/{recurso}/save` | `XPostRequestDto` | `201` com o registro salvo |
+| `PUT` | `/{recurso}/update` | `XPutRequestDto` (com `id`) | `200`, ou `404` se o `id` não existir |
+| `DELETE` | `/{recurso}/delete/{id}` | — | `200`, ou `404` se não existir |
 
 | Recurso | Rota base | Buscas específicas (`GET`) |
 |---|---|---|
@@ -59,29 +80,49 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 | Farda | `/fardas` | `/findbytipofarda?tipoFarda=`, `/findbynome?nome=` |
 | Entrega de farda | `/entregasfarda` | `/findbymusico?musicoId=`, `/listardevolucoesatrasadas` |
 
-**Herança no JSON:** `Instrumento` e `Pessoa` são abstratas, então o campo `tipo` define a classe criada:
-`Instrumento` → `"Madeira"`, `"Metal"`, `"Percussão"`; `Pessoa` → `"Aluno"`, `"Musico"`, `"Monitor"`, `"Maestro"`.
-
-Exemplo (`POST /pessoas/save`):
+### Exemplos de corpo (POST)
 
 ```json
-{ "tipo": "Aluno", "nome": "Maria Souza", "cpf": "12345678909", "dataNascimento": "21/05/2010", "matricula": "2026-001" }
+// /instrumentos/save
+{ "tipo": "Madeira", "nome": "Clarinete", "estadoConservacao": "Funcionando", "tonalidade": "SI_BEMOL", "tipoPalheta": "Palheta Simples" }
+
+// /pessoas/save
+{ "tipo": "Aluno", "nome": "Maria Souza", "cpf": "12345678909", "dataNascimento": "21/05/2010", "matricula": "2026-001", "instrumentoId": 1, "monitorId": 3 }
+
+// /partituras/save
+{ "nome": "Dois Corações", "compositor": "Pedro Salgado", "estilo": "Dobrado", "instrumentoIds": [1, 2] }
+
+// /fardas/save
+{ "nome": "Farda de gala", "tipoFarda": "MASCULINA", "pecaIds": [2, 3] }
+
+// /entregasfarda/save
+{ "musicoId": 4, "dataEntrega": "2026-11-29", "dataDevolucaoPrevista": "2026-12-15", "pecaIds": [2] }
 ```
+
+No `PUT`, envie o mesmo corpo com o `id` do registro.
+
+## Tratamento de exceções
+
+O `ApiExceptionHandler` (`@RestControllerAdvice`) intercepta as exceções lançadas durante a requisição e devolve sempre o mesmo formato:
+
+```json
+{ "timestamp": "2026-11-29T20:30:00", "status": 404, "message": "Estante com ID 9999 não encontrado(a)." }
+```
+
+| Exceção | Status | Exemplos |
+|---|---|---|
+| `BusinessException` | 400 | excluir instrumento em uso; `tipo` inválido; trocar o tipo no update; monitor que não é Monitor; entrega sem músico ou com datas incoerentes |
+| `NotFoundException` | 404 | `findById`, `update` ou `delete` com ID inexistente; ID de relacionamento inexistente |
+| `DataIntegrityViolationException` | 409 | excluir registro vinculado a outros (ex.: peça usada numa farda) |
+| Erros do Spring (JSON inválido, parâmetro com tipo errado) | 400 | tratados pelo `ResponseEntityExceptionHandler` |
+| Qualquer outra | 500 | mensagem genérica; detalhes só no log |
+
+O stack trace só vai na resposta se `server.error.include-exception=true` estiver no `application.properties`.
 
 ## Injeção de dependências
 
 Todas as camadas usam **injeção pelo construtor** com `@RequiredArgsConstructor` e campos `final` (Lombok).
 
-## Tratamento de erros
-
-Regras de negócio lançam exceções com mensagem legível, para quem chamar exibir ao usuário:
-
-| Exceção | Quando |
-|---|---|
-| `IllegalStateException` | Exclusão de instrumento alocado a aluno ou vinculado a partitura |
-| `IllegalArgumentException` | Entrega de farda sem músico ou com devolução anterior à entrega |
-| `DataIntegrityViolationException` (Spring) | Exclusão de registro ainda referenciado por outro (ex.: peça usada numa farda) |
-
 ## Transações e carregamento LAZY
 
-Os Controllers devolvem as próprias entidades em JSON. `Monitor.alunos` é ignorado no JSON (`@JsonIgnore`) para evitar recursão infinita, e os proxies LAZY são tratados por `@JsonIgnoreProperties` em `PersistenceEntity`. Fora da requisição, relacionamentos `LAZY` (ex.: `Monitor.alunos`, `Farda.pecas`, `EntregaFarda.pecasEntregues`) só podem ser percorridos dentro de um Service. Se a interface precisar deles, crie um método no Service que os carregue.
+Coleções `LAZY` (ex.: `Farda.pecas`, `Partitura.instrumentos`, `EntregaFarda.pecasEntregues`) são lidas pelo `ObjectMapperUtil` no controller, ao montar o DTO de resposta. Isso funciona porque o Spring mantém a sessão do Hibernate aberta durante a requisição (`spring.jpa.open-in-view`, ligado por padrão). Se essa opção for desligada, as conversões precisam ir para dentro dos Services. `Aluno.monitor` passou a ser carregado junto com o aluno (EAGER) para o mapeamento ler os dados do monitor.

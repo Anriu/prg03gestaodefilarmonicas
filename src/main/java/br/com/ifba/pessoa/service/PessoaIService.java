@@ -8,7 +8,25 @@ import br.com.ifba.pessoa.entity.Pessoa;
  *
  * @author anriu
  */
-public interface PessoaIService extends GenericService<Pessoa>{
-    
-    
+public interface PessoaIService extends GenericService<Pessoa> {
+
+    /**
+     * Salva uma pessoa vinculando o instrumento e o monitor informados pelos IDs.
+     *
+     * @param pessoa        pessoa a salvar.
+     * @param instrumentoId ID do instrumento; {@code null} para nenhum.
+     * @param monitorId     ID do monitor; {@code null} para nenhum.
+     * @return pessoa salva.
+     */
+    Pessoa save(Pessoa pessoa, Long instrumentoId, Long monitorId);
+
+    /**
+     * Atualiza uma pessoa vinculando o instrumento e o monitor informados pelos IDs.
+     *
+     * @param pessoa        pessoa com o ID preenchido.
+     * @param instrumentoId ID do instrumento; {@code null} para nenhum.
+     * @param monitorId     ID do monitor; {@code null} para nenhum.
+     * @return pessoa atualizada.
+     */
+    Pessoa update(Pessoa pessoa, Long instrumentoId, Long monitorId);
 }

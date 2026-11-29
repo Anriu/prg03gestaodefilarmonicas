@@ -1,5 +1,9 @@
 package br.com.ifba.material.controller;
 
+import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
+import br.com.ifba.material.dto.PartituraGetResponseDto;
+import br.com.ifba.material.dto.PartituraPostRequestDto;
+import br.com.ifba.material.dto.PartituraPutRequestDto;
 import br.com.ifba.material.entity.Partitura;
 import br.com.ifba.material.service.PartituraIService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
  * Controller responsável por intermediar as requisições REST
  * com as regras de negócio do Service de Partitura.
  *
+ * <p>Recebe e devolve apenas DTOs: a entidade nunca sai da API.
+ * A conversão é feita pelo {@link ObjectMapperUtil}.</p>
+ *
  * @author anriu
  */
 
@@ -22,89 +29,102 @@ public class PartituraController {
 
     private final PartituraIService partituraService;
 
+    private final ObjectMapperUtil objectMapperUtil;
+
     /**
-     * Lista todas as partituras cadastradas na base de dados.
+     * Lista as partituras cadastradas na base de dados.
      * Rota: GET http://localhost:8080/partituras/findall
-     * @return uma entidade de resposta genérica.
+     * @return lista de {@link PartituraGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findAll() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(partituraService.findAll());
+                .body(objectMapperUtil.mapAll(
+                        this.partituraService.findAll(),
+                        PartituraGetResponseDto.class));
     }
 
     /**
      * Busca uma partitura pelo ID.
      * Rota: GET http://localhost:8080/partituras/findbyid/{id}
      * @param id identificador informado na URL.
-     * @return a partitura com status 200 (OK) ou 404 (Not Found) se não existir.
+     * @return o {@link PartituraGetResponseDto} com status 200 (OK), ou 404 (Not Found) se não existir.
      */
     @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findById(@PathVariable("id") Long id) {
-        Partitura partitura = partituraService.findById(id);
-        if (partitura == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(partitura);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.partituraService.findById(id),
+                        PartituraGetResponseDto.class));
     }
 
     /**
      * Busca partituras pelo nome.
      * Rota: GET http://localhost:8080/partituras/findbynome?nome=...
-     * @param nome nome informado como parâmetro da URL.
-     * @return lista de partituras com status 200 (OK).
+     * @param nome trecho do nome.
+     * @return lista de {@link PartituraGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findbynome", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findByNome(@RequestParam("nome") String nome) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(partituraService.findByNome(nome));
+                .body(objectMapperUtil.mapAll(
+                        this.partituraService.findByNome(nome),
+                        PartituraGetResponseDto.class));
     }
 
     /**
      * Busca partituras pelo compositor.
      * Rota: GET http://localhost:8080/partituras/findbycompositor?compositor=...
-     * @param compositor compositor informado como parâmetro da URL.
-     * @return lista de partituras com status 200 (OK).
+     * @param compositor trecho do compositor.
+     * @return lista de {@link PartituraGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findbycompositor", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> findByCompositor(@RequestParam("compositor") String compositor) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(partituraService.findByCompositor(compositor));
+                .body(objectMapperUtil.mapAll(
+                        this.partituraService.findByCompositor(compositor),
+                        PartituraGetResponseDto.class));
     }
 
     /**
      * Salva uma nova partitura na base de dados.
      * Rota: POST http://localhost:8080/partituras/save
-     * @param partitura objeto enviado no corpo da requisição (JSON).
-     * @return a partitura salva com status 201 (Created).
+     * @param partituraPostRequestDto dados recebidos no corpo da requisição (JSON), sem o id.
+     * @return o {@link PartituraGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody Partitura partitura) {
+    public ResponseEntity<?> save(@RequestBody PartituraPostRequestDto partituraPostRequestDto) {
+        Partitura partitura = objectMapperUtil.map(partituraPostRequestDto, Partitura.class);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(partituraService.save(partitura));
+                .body(objectMapperUtil.map(
+                        partituraService.save(partitura, partituraPostRequestDto.getInstrumentoIds()),
+                        PartituraGetResponseDto.class));
     }
 
     /**
      * Atualiza uma partitura existente.
      * Rota: PUT http://localhost:8080/partituras/update
-     * @param partitura objeto atualizado enviado no corpo da requisição (com "id").
-     * @return a partitura atualizada com status 200 (OK).
+     * @param partituraPutRequestDto dados recebidos no corpo da requisição (JSON), com o id.
+     * @return o {@link PartituraGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody Partitura partitura) {
+    public ResponseEntity<?> update(@RequestBody PartituraPutRequestDto partituraPutRequestDto) {
+        Partitura partitura = objectMapperUtil.map(partituraPutRequestDto, Partitura.class);
         return ResponseEntity.status(HttpStatus.OK)
-                .body(partituraService.update(partitura));
+                .body(objectMapperUtil.map(
+                        partituraService.update(partitura, partituraPutRequestDto.getInstrumentoIds()),
+                        PartituraGetResponseDto.class));
     }
 
     /**
      * Deleta uma partitura da base de dados.
-     * Rota: DELETE http://localhost:8080/partituras/delete
-     * @param partitura objeto a remover, enviado no corpo da requisição (com "id").
-     * @return status 200 (OK).
+     * Rota: DELETE http://localhost:8080/partituras/delete/{id}
+     * @param id identificador informado na URL.
+     * @return status 200 (OK), ou 404 (Not Found) se não existir.
      */
-    @DeleteMapping(path = "/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> delete(@RequestBody Partitura partitura) {
-        partituraService.delete(partitura);
+    @DeleteMapping(path = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        this.partituraService.delete(this.partituraService.findById(id));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }
