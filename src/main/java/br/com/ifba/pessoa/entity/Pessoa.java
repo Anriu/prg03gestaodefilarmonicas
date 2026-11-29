@@ -1,6 +1,8 @@
 package br.com.ifba.pessoa.entity;
 
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
@@ -19,6 +21,20 @@ import lombok.Setter;
 @Inheritance(strategy = InheritanceType.JOINED)
 @Getter
 @Setter
+// Pessoa é abstrata: o campo "tipo" do JSON diz qual subclasse o Jackson deve criar
+// (mesmo padrão usado em Instrumento).
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXISTING_PROPERTY,
+        property = "tipo",
+        visible = true
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Aluno.class, name = "Aluno"),
+        @JsonSubTypes.Type(value = MusicoBanda.class, name = "Musico"),
+        @JsonSubTypes.Type(value = Monitor.class, name = "Monitor"),
+        @JsonSubTypes.Type(value = Maestro.class, name = "Maestro")
+})
 public abstract class Pessoa extends PersistenceEntity {
 
     private String nome;

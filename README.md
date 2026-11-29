@@ -2,7 +2,7 @@
 
 Backend em **Java + Spring Boot** para gestão de bandas filarmônicas: acervo de **instrumentos**, **pessoas** (alunos, músicos, monitores e maestros), **partituras**, **estantes** e **fardamento** (peças, fardas e entregas).
 
-As telas Swing foram removidas. O projeto contém apenas as camadas **Controller → Service → Repository → Entity**, prontas para receber uma nova interface.
+As telas Swing foram removidas: o projeto agora é uma **API REST**, com as camadas **Controller → Service → Repository → Entity**. Os endpoints de todos os recursos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#endpoints-rest).
 
 ## Stack
 
@@ -29,6 +29,7 @@ Com `ddl-auto=update`, o Hibernate cria e atualiza as tabelas automaticamente ao
 ```bash
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ./mvnw test                   # verifica se o contexto Spring sobe
+# API disponível em http://localhost:8080 (ex.: GET /instrumentos/findall)
 ```
 
 Ou pelo NetBeans: *Run Project* (classe principal `br.com.ifba.Application`).
@@ -38,7 +39,7 @@ Ou pelo NetBeans: *Run Project* (classe principal `br.com.ifba.Application`).
 ```
 br.com.ifba
 ├── Application.java          inicializa o Spring Boot
-├── infrastructure/           entidade base, GenericService e GenericController
+├── infrastructure/           entidade base e GenericService
 ├── instrumento/              entity · repository · service · controller
 ├── pessoa/                   entity · repository · service · controller
 ├── material/                 partituras e estantes

@@ -33,6 +33,21 @@ public class InstrumentoController {
     }
 
     /**
+     * Busca um instrumento pelo ID.
+     * Rota: GET http://localhost:8080/instrumentos/findbyid/{id}
+     * @param id identificador informado na URL.
+     * @return o instrumento com status 200 (OK) ou 404 (Not Found) se não existir.
+     */
+    @GetMapping(path = "/findbyid/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> findById(@PathVariable("id") Long id) {
+        Instrumento instrumento = instrumentoService.findById(id);
+        if (instrumento == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(instrumento);
+    }
+
+    /**
      * Lista apenas os instrumentos disponíveis.
      * @return uma entidade de resposta genérica.
      */
