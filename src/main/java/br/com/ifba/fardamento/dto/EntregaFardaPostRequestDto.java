@@ -1,5 +1,7 @@
 package br.com.ifba.fardamento.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,10 +21,12 @@ import lombok.NoArgsConstructor;
 public class EntregaFardaPostRequestDto {
 
     /** ID do músico que recebeu as peças. */
+    @NotNull(message = "O músico (musicoId) é obrigatório.")
     @JsonProperty(value = "musicoId")
     private Long musicoId;
 
     /** Data da entrega (AAAA-MM-DD). Se não informada, usa a data de hoje. */
+    @PastOrPresent(message = "A data de entrega não pode estar no futuro.")
     @JsonProperty(value = "dataEntrega")
     private LocalDate dataEntrega;
 

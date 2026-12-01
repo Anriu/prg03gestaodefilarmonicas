@@ -1,5 +1,7 @@
 package br.com.ifba.fardamento.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import br.com.ifba.fardamento.entity.TipoFarda;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
@@ -19,6 +21,8 @@ import lombok.NoArgsConstructor;
 public class FardaPostRequestDto {
 
     /** Nome do conjunto. */
+    @NotBlank(message = "O nome da farda é obrigatório.")
+    @Size(max = 255, message = "O nome deve ter no máximo 255 caracteres.")
     @JsonProperty(value = "nome")
     private String nome;
 

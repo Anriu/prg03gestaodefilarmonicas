@@ -1,5 +1,7 @@
 package br.com.ifba.material.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -18,6 +20,8 @@ import lombok.NoArgsConstructor;
 public class PartituraPostRequestDto {
 
     /** Nome (título) da obra. */
+    @NotBlank(message = "O nome da partitura é obrigatório.")
+    @Size(max = 255, message = "O nome deve ter no máximo 255 caracteres.")
     @JsonProperty(value = "nome")
     private String nome;
 

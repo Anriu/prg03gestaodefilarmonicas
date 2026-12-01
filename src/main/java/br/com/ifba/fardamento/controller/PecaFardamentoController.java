@@ -1,5 +1,6 @@
 package br.com.ifba.fardamento.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.fardamento.dto.PecaFardamentoGetResponseDto;
 import br.com.ifba.fardamento.dto.PecaFardamentoPostRequestDto;
 import br.com.ifba.fardamento.dto.PecaFardamentoPutRequestDto;
@@ -94,7 +95,7 @@ public class PecaFardamentoController {
      * @return o {@link PecaFardamentoGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody PecaFardamentoPostRequestDto pecaFardamentoPostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody PecaFardamentoPostRequestDto pecaFardamentoPostRequestDto) {
         PecaFardamento pecaFardamento = objectMapperUtil.map(pecaFardamentoPostRequestDto, PecaFardamento.class);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -109,7 +110,7 @@ public class PecaFardamentoController {
      * @return o {@link PecaFardamentoGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody PecaFardamentoPutRequestDto pecaFardamentoPutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody PecaFardamentoPutRequestDto pecaFardamentoPutRequestDto) {
         PecaFardamento pecaFardamento = objectMapperUtil.map(pecaFardamentoPutRequestDto, PecaFardamento.class);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

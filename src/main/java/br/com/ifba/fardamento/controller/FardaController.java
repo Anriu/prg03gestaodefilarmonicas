@@ -1,5 +1,6 @@
 package br.com.ifba.fardamento.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.fardamento.dto.FardaGetResponseDto;
 import br.com.ifba.fardamento.dto.FardaPostRequestDto;
 import br.com.ifba.fardamento.dto.FardaPutRequestDto;
@@ -94,7 +95,7 @@ public class FardaController {
      * @return o {@link FardaGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody FardaPostRequestDto fardaPostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody FardaPostRequestDto fardaPostRequestDto) {
         Farda farda = objectMapperUtil.map(fardaPostRequestDto, Farda.class);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -109,7 +110,7 @@ public class FardaController {
      * @return o {@link FardaGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody FardaPutRequestDto fardaPutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody FardaPutRequestDto fardaPutRequestDto) {
         Farda farda = objectMapperUtil.map(fardaPutRequestDto, Farda.class);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

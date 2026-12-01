@@ -1,5 +1,6 @@
 package br.com.ifba.material.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import br.com.ifba.material.dto.PartituraGetResponseDto;
 import br.com.ifba.material.dto.PartituraPostRequestDto;
@@ -93,7 +94,7 @@ public class PartituraController {
      * @return o {@link PartituraGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody PartituraPostRequestDto partituraPostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody PartituraPostRequestDto partituraPostRequestDto) {
         Partitura partitura = objectMapperUtil.map(partituraPostRequestDto, Partitura.class);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -108,7 +109,7 @@ public class PartituraController {
      * @return o {@link PartituraGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody PartituraPutRequestDto partituraPutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody PartituraPutRequestDto partituraPutRequestDto) {
         Partitura partitura = objectMapperUtil.map(partituraPutRequestDto, Partitura.class);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

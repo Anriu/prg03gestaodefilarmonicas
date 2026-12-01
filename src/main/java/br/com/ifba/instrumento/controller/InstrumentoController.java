@@ -1,5 +1,6 @@
 package br.com.ifba.instrumento.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import br.com.ifba.instrumento.dto.InstrumentoGetResponseDto;
 import br.com.ifba.instrumento.dto.InstrumentoPostRequestDto;
@@ -78,7 +79,7 @@ public class InstrumentoController {
      * @return o {@link InstrumentoGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody InstrumentoPostRequestDto instrumentoPostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody InstrumentoPostRequestDto instrumentoPostRequestDto) {
         Instrumento instrumento = objectMapperUtil.map(instrumentoPostRequestDto, instrumentoPostRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -93,7 +94,7 @@ public class InstrumentoController {
      * @return o {@link InstrumentoGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody InstrumentoPutRequestDto instrumentoPutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody InstrumentoPutRequestDto instrumentoPutRequestDto) {
         Instrumento instrumento = objectMapperUtil.map(instrumentoPutRequestDto, instrumentoPutRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

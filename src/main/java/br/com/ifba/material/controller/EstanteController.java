@@ -1,5 +1,6 @@
 package br.com.ifba.material.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import br.com.ifba.material.dto.EstanteGetResponseDto;
 import br.com.ifba.material.dto.EstantePostRequestDto;
@@ -79,7 +80,7 @@ public class EstanteController {
      * @return o {@link EstanteGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody EstantePostRequestDto estantePostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody EstantePostRequestDto estantePostRequestDto) {
         Estante estante = objectMapperUtil.map(estantePostRequestDto, Estante.class);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -94,7 +95,7 @@ public class EstanteController {
      * @return o {@link EstanteGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody EstantePutRequestDto estantePutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody EstantePutRequestDto estantePutRequestDto) {
         Estante estante = objectMapperUtil.map(estantePutRequestDto, Estante.class);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

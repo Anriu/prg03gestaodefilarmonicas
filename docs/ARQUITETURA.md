@@ -38,7 +38,7 @@ As telas Swing foram removidas. O sistema agora é uma **API REST**: qualquer cl
 | `mapper.ObjectMapperUtil` | Conversão entidade ↔ DTO com a biblioteca **ModelMapper** (`map` e `mapAll`). |
 | `exception.BusinessException` | Regra de negócio violada → **400**. |
 | `exception.NotFoundException` | Registro inexistente → **404**. |
-| `exception.ErrorResponse` | Corpo JSON padrão dos erros (`timestamp`, `status`, `message`). |
+| `exception.ErrorResponse` | Corpo JSON padrão dos erros (`timestamp`, `status`, `message` e, em erros de validação, `errors`). |
 | `exception.ApiExceptionHandler` | `@RestControllerAdvice` que captura as exceções e monta a resposta de erro. |
 
 Para criar um CRUD novo: entity → repository → `XIService`/`XService` → DTOs (`XPostRequestDto`, `XPutRequestDto`, `XGetResponseDto`) → `XController`.
@@ -103,6 +103,34 @@ No `PUT`, envie o mesmo corpo com o `id` do registro.
 
 **Enums:** `tonalidade` usa o nome amigável (`"Dó"`, `"Si Bemol"`, `"Mi Bemol"`, `"Fá"`), porque o enum `Tonalidade` sobrescreve o `toString()`. Os demais enums usam o nome da constante (`"BLUSA"`, `"DISPONIVEL"`, `"MASCULINA"`).
 
+## Validação de campos
+
+Os `RequestDto`s têm anotações do Bean Validation (`jakarta.validation`, dependência `spring-boot-starter-validation`), e os controllers recebem o corpo com `@Valid @RequestBody`. Assim, a validação acontece antes de o Service ser chamado. Os `PutRequestDto`s herdam as regras do `PostRequestDto` e exigem o `id`.
+
+| DTO | Regras |
+|---|---|
+| `InstrumentoPostRequestDto` | `tipo` e `nome` obrigatórios; `qtdPistoes` ≥ 0 |
+| `PessoaPostRequestDto` | `tipo` e `nome` obrigatórios; `cpf` com 11 dígitos (com ou sem pontuação); `bolsa` e `salario` ≥ 0 |
+| `EstantePostRequestDto` | `modelo` obrigatório |
+| `PartituraPostRequestDto` | `nome` obrigatório |
+| `PecaFardamentoPostRequestDto` | `tipoPeca` e `tamanho` obrigatórios; `quantidadeEstoque` ≥ 0 |
+| `FardaPostRequestDto` | `nome` obrigatório |
+| `EntregaFardaPostRequestDto` | `musicoId` obrigatório; `dataEntrega` não pode estar no futuro |
+| Todos os `PutRequestDto` | `id` obrigatório |
+
+Textos também têm limite de tamanho (`@Size`). Regras que dependem do banco (o `musicoId` ser de um músico, o tipo não mudar no update, a devolução não ser antes da entrega...) continuam nos Services.
+
+Quando um campo falha, o `ApiExceptionHandler` sobrescreve `handleMethodArgumentNotValid` e devolve 400 com a lista `errors` no formato `"campo: mensagem"`:
+
+```json
+{
+  "timestamp": "2026-12-01T17:00:00",
+  "status": 400,
+  "message": "Cheque o(s) campo(s) com erro(s).",
+  "errors": ["nome: O nome do instrumento é obrigatório.", "qtdPistoes: A quantidade de pistões não pode ser negativa."]
+}
+```
+
 ## Tratamento de exceções
 
 O `ApiExceptionHandler` (`@RestControllerAdvice`) intercepta as exceções lançadas durante a requisição e devolve sempre o mesmo formato:
@@ -116,6 +144,7 @@ O `ApiExceptionHandler` (`@RestControllerAdvice`) intercepta as exceções lanç
 | `BusinessException` | 400 | excluir instrumento em uso; `tipo` inválido; trocar o tipo no update; monitor que não é Monitor; entrega sem músico ou com datas incoerentes |
 | `NotFoundException` | 404 | `findById`, `update` ou `delete` com ID inexistente; ID de relacionamento inexistente |
 | `DataIntegrityViolationException` | 409 | excluir registro vinculado a outros (ex.: peça usada numa farda) |
+| `MethodArgumentNotValidException` | 400 | campo de DTO inválido; vem com a lista `errors` (veja *Validação de campos*) |
 | Erros do Spring (JSON inválido, enum inválido, parâmetro com tipo errado) | 400 | tratados pelo `ResponseEntityExceptionHandler` e devolvidos no mesmo formato (`handleExceptionInternal`) |
 | Qualquer outra | 500 | mensagem genérica; detalhes só no log |
 
@@ -126,5 +155,7 @@ O stack trace só vai na resposta se `server.error.include-exception=true` estiv
 Todas as camadas usam **injeção pelo construtor** com `@RequiredArgsConstructor` e campos `final` (Lombok).
 
 ## Transações e carregamento LAZY
+
+Os métodos que escrevem no banco usam `@Transactional`. O `GenericServiceImpl` é `@Transactional(readOnly = true)` por padrão, e `save`, `update` e `delete` sobrescrevem com `@Transactional`. Os métodos próprios de escrita dos Services (por exemplo `save`/`update` com IDs de relacionamento em `PessoaService`, `PartituraService`, `FardaService` e `EntregaFardaService`, e o `delete` de `InstrumentoService`) também são `@Transactional`. Se uma verificação falhar no meio do método (relacionamento inexistente, regra de negócio), a transação inteira é desfeita e nada fica salvo pela metade. As exceções do projeto estendem `RuntimeException`, então o rollback é automático.
 
 Coleções `LAZY` (ex.: `Farda.pecas`, `Partitura.instrumentos`, `EntregaFarda.pecasEntregues`) são lidas pelo `ObjectMapperUtil` no controller, ao montar o DTO de resposta. Isso funciona porque o Spring mantém a sessão do Hibernate aberta durante a requisição (`spring.jpa.open-in-view`, ligado por padrão). Se essa opção for desligada, as conversões precisam ir para dentro dos Services. `Aluno.monitor` passou a ser carregado junto com o aluno (EAGER) para o mapeamento ler os dados do monitor.

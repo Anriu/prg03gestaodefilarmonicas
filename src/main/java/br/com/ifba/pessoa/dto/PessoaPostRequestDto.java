@@ -1,5 +1,9 @@
 package br.com.ifba.pessoa.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import br.com.ifba.infrastructure.exception.BusinessException;
 import br.com.ifba.pessoa.entity.Aluno;
 import br.com.ifba.pessoa.entity.Maestro;
@@ -25,14 +29,18 @@ import lombok.NoArgsConstructor;
 public class PessoaPostRequestDto {
 
     /** Tipo da pessoa: "Aluno", "Musico", "Monitor" ou "Maestro". */
+    @NotBlank(message = "O tipo da pessoa é obrigatório: Aluno, Musico, Monitor ou Maestro.")
     @JsonProperty(value = "tipo")
     private String tipo;
 
     /** Nome completo. */
+    @NotBlank(message = "O nome é obrigatório.")
+    @Size(max = 255, message = "O nome deve ter no máximo 255 caracteres.")
     @JsonProperty(value = "nome")
     private String nome;
 
     /** CPF. */
+    @Pattern(regexp = "\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}", message = "O CPF deve ter 11 dígitos (com ou sem pontuação).")
     @JsonProperty(value = "cpf")
     private String cpf;
 
@@ -57,6 +65,7 @@ public class PessoaPostRequestDto {
     private String naipe;
 
     /** Valor da bolsa (monitor). */
+    @PositiveOrZero(message = "A bolsa não pode ser negativa.")
     @JsonProperty(value = "bolsa")
     private Double bolsa;
 
@@ -65,6 +74,7 @@ public class PessoaPostRequestDto {
     private String contrato;
 
     /** Salário (maestro). */
+    @PositiveOrZero(message = "O salário não pode ser negativo.")
     @JsonProperty(value = "salario")
     private Double salario;
 

@@ -1,5 +1,6 @@
 package br.com.ifba.pessoa.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import br.com.ifba.pessoa.dto.PessoaGetResponseDto;
 import br.com.ifba.pessoa.dto.PessoaPostRequestDto;
@@ -65,7 +66,7 @@ public class PessoaController {
      * @return o {@link PessoaGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody PessoaPostRequestDto pessoaPostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody PessoaPostRequestDto pessoaPostRequestDto) {
         Pessoa pessoa = objectMapperUtil.map(pessoaPostRequestDto, pessoaPostRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -80,7 +81,7 @@ public class PessoaController {
      * @return o {@link PessoaGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody PessoaPutRequestDto pessoaPutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody PessoaPutRequestDto pessoaPutRequestDto) {
         Pessoa pessoa = objectMapperUtil.map(pessoaPutRequestDto, pessoaPutRequestDto.classeEntidade());
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

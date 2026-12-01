@@ -1,5 +1,6 @@
 package br.com.ifba.fardamento.controller;
 
+import jakarta.validation.Valid;
 import br.com.ifba.fardamento.dto.EntregaFardaGetResponseDto;
 import br.com.ifba.fardamento.dto.EntregaFardaPostRequestDto;
 import br.com.ifba.fardamento.dto.EntregaFardaPutRequestDto;
@@ -92,7 +93,7 @@ public class EntregaFardaController {
      * @return o {@link EntregaFardaGetResponseDto} salvo com status 201 (Created).
      */
     @PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> save(@RequestBody EntregaFardaPostRequestDto entregaFardaPostRequestDto) {
+    public ResponseEntity<?> save(@Valid @RequestBody EntregaFardaPostRequestDto entregaFardaPostRequestDto) {
         EntregaFarda entregaFarda = objectMapperUtil.map(entregaFardaPostRequestDto, EntregaFarda.class);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(objectMapperUtil.map(
@@ -107,7 +108,7 @@ public class EntregaFardaController {
      * @return o {@link EntregaFardaGetResponseDto} atualizado com status 200 (OK).
      */
     @PutMapping(path = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@RequestBody EntregaFardaPutRequestDto entregaFardaPutRequestDto) {
+    public ResponseEntity<?> update(@Valid @RequestBody EntregaFardaPutRequestDto entregaFardaPutRequestDto) {
         EntregaFarda entregaFarda = objectMapperUtil.map(entregaFardaPutRequestDto, EntregaFarda.class);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.map(

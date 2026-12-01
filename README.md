@@ -11,7 +11,7 @@ As telas Swing foram removidas: o projeto agora é uma **API REST**, com as cama
 | Linguagem | **Java 25 LTS** |
 | Framework | Spring Boot 4.0.x (Spring Data JPA) |
 | Banco | PostgreSQL (Supabase) |
-| Produtividade | Lombok · ModelMapper (conversão entidade ↔ DTO) |
+| Produtividade | Lombok · ModelMapper (conversão entidade ↔ DTO) · Bean Validation (validação dos DTOs) |
 | Build | Maven (wrapper `mvnw` incluso) |
 
 ## Pré-requisitos

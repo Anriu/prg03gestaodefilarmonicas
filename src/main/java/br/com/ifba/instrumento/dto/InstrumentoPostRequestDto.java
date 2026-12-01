@@ -1,5 +1,8 @@
 package br.com.ifba.instrumento.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import br.com.ifba.infrastructure.exception.BusinessException;
 import br.com.ifba.instrumento.entity.Instrumento;
 import br.com.ifba.instrumento.entity.InstrumentoMadeira;
@@ -24,14 +27,18 @@ import lombok.NoArgsConstructor;
 public class InstrumentoPostRequestDto {
 
     /** Família do instrumento: "Madeira", "Metal" ou "Percussão". */
+    @NotBlank(message = "O tipo do instrumento é obrigatório: Madeira, Metal ou Percussão.")
     @JsonProperty(value = "tipo")
     private String tipo;
 
     /** Nome do instrumento. */
+    @NotBlank(message = "O nome do instrumento é obrigatório.")
+    @Size(max = 255, message = "O nome deve ter no máximo 255 caracteres.")
     @JsonProperty(value = "nome")
     private String nome;
 
     /** Número de série. */
+    @Size(max = 255, message = "O número de série deve ter no máximo 255 caracteres.")
     @JsonProperty(value = "numSerie")
     private String numSerie;
 
@@ -56,6 +63,7 @@ public class InstrumentoPostRequestDto {
     private String tipoPalheta;
 
     /** Quantidade de pistões (metal). */
+    @PositiveOrZero(message = "A quantidade de pistões não pode ser negativa.")
     @JsonProperty(value = "qtdPistoes")
     private Integer qtdPistoes;
 

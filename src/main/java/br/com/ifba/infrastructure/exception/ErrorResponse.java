@@ -3,6 +3,7 @@ package br.com.ifba.infrastructure.exception;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,6 +28,10 @@ public class ErrorResponse {
     /** Mensagem legível do erro. */
     @JsonProperty("message")
     private final String message;
+
+    /** Erros de validação no formato "campo: mensagem" (só aparece quando há campos inválidos). */
+    @JsonProperty("errors")
+    private List<String> errors;
 
     /** Stack trace, enviado apenas se {@code server.error.include-exception=true}. */
     @JsonProperty("stackTrace")

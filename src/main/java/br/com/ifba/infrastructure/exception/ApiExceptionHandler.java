@@ -2,6 +2,7 @@ package br.com.ifba.infrastructure.exception;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -99,6 +101,32 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         logger.error(mensagemErro, exception);
 
         return construirMensagemDeErro(exception, mensagemErro, HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    /**
+     * Falha nas validações dos DTOs (anotações do Bean Validation + {@code @Valid}) → 400.
+     *
+     * <p>Sobrescreve o tratamento padrão do Spring, que devolve uma resposta grande e
+     * confusa. Aqui cada erro vira uma String "campo: mensagem" na lista {@code errors}.</p>
+     */
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            final MethodArgumentNotValidException exception,
+            final HttpHeaders headers,
+            final HttpStatusCode statusCode,
+            final WebRequest request) {
+
+        List<String> errors = exception.getBindingResult().getFieldErrors().stream()
+                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .toList();
+
+        logger.warn("Campos inválidos: " + errors);
+
+        ErrorResponse errorResponse =
+                new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Cheque o(s) campo(s) com erro(s).");
+        errorResponse.setErrors(errors);
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
     /**
