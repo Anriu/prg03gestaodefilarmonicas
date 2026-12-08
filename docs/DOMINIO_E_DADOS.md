@@ -15,7 +15,7 @@ Pessoa (abstrata)            tb_pessoa
 | Entidade | Campos |
 |---|---|
 | `Pessoa` | `nome`, `cpf`, `dataNascimento` (texto, coluna `data_nascinmento`), `tipo` |
-| `Aluno` | `matricula`, `instrumento` (→ Instrumento), `monitor` (→ Monitor, LAZY) |
+| `Aluno` | `matricula`, `instrumento` (→ Instrumento), `monitor` (→ Monitor, EAGER) |
 | `MusicoBanda` | `naipe`, `farda` (→ Farda, LAZY) |
 | `Monitor` | `bolsa`, `alunos` (lado inverso de `Aluno.monitor`, LAZY) |
 | `Maestro` | `contrato`, `salario` |

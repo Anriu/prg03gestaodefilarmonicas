@@ -10,14 +10,15 @@ import lombok.Setter;
  *
  * @author anriu
  */
-
 @Entity
 @Table(name = "tb_maestro")
 @Getter
 @Setter
-public class Maestro extends Aluno{
-    
+public class Maestro extends Aluno {
+
+    /** Tipo ou número do contrato do maestro. */
     private String contrato;
+    /** Salário do maestro. */
     private double salario;
-    
+
 }

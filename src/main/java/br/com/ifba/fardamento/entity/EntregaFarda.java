@@ -16,20 +16,24 @@ import java.util.List;
  */
 @Entity
 @Table(name = "entregas_farda")
-@Getter 
+@Getter
 @Setter
 public class EntregaFarda extends PersistenceEntity {
 
+    /** Músico da banda que recebeu as peças. */
     @ManyToOne
     @JoinColumn(name = "musico_id", nullable = false)
-    private MusicoBanda musico; // Músico da banda que recebeu a farda
+    private MusicoBanda musico;
 
+    /** Dia em que as peças foram entregues (se vier vazio, o Service usa a data de hoje). */
     @Column(name = "data_entrega", nullable = false)
     private LocalDate dataEntrega;
 
+    /** Data combinada para a devolução; opcional. */
     @Column(name = "data_devolucao_prevista")
     private LocalDate dataDevolucaoPrevista;
 
+    /** Peças entregues ao músico (tabela de ligação {@code entrega_pecas}). */
     @ManyToMany
     @JoinTable(
         name = "entrega_pecas",

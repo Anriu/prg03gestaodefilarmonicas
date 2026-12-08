@@ -16,26 +16,32 @@ import java.util.List;
  */
 @Entity
 @Table(name = "partituras")
-@Getter 
-@Setter 
+@Getter
+@Setter
 @NoArgsConstructor
 public class Partitura extends PersistenceEntity {
 
+    /** Nome da música. */
     @Column(name = "nome", nullable = false)
     private String nome;
 
+    /** Quem fez o arranjo para banda. */
     @Column(name = "arranjador")
     private String arranjador;
 
+    /** Compositor da música original. */
     @Column(name = "compositor")
     private String compositor;
 
+    /** Estilo musical (ex.: Dobrado, Marcha, Frevo). */
     @Column(name = "estilo")
-    private String estilo; // Ex: Dobrado, Marcha, Frevo
+    private String estilo;
 
+    /** Tipo de peça musical (ex.: sacra, popular, de concerto). */
     @Column(name = "tipo_musical")
     private String tipoMusical;
 
+    /** Instrumentos para os quais a partitura foi arranjada (tabela {@code partitura_instrumentos}). */
     @ManyToMany
     @JoinTable(
         name = "partitura_instrumentos",

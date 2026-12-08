@@ -33,7 +33,7 @@ Com `ddl-auto=update`, o Hibernate cria e atualiza as tabelas automaticamente ao
 # API disponível em http://localhost:8080 (ex.: GET /instrumentos/findall)
 ```
 
-Ou pelo NetBeans: *Run Project* (classe principal `br.com.ifba.Application`).
+Ou pelo IntelliJ IDEA: botão ▶ na classe principal `br.com.ifba.Application`.
 
 ## Estrutura
 

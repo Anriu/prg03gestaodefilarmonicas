@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ObjectMapperUtil {
 
+    /** Instância única do ModelMapper, configurada uma vez no bloco estático abaixo. */
     private static final ModelMapper MODEL_MAPPER;
 
     static {

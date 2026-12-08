@@ -21,7 +21,9 @@ import lombok.Setter;
 @Setter
 public abstract class Pessoa extends PersistenceEntity {
 
+    /** Nome completo. */
     private String nome;
+    /** CPF, com ou sem pontuação. */
     private String cpf;
 
     /**
@@ -31,8 +33,12 @@ public abstract class Pessoa extends PersistenceEntity {
     @Column(name = "data_nascinmento")
     private String dataNascimento;
 
+    /** Tipo informado no cadastro: "Aluno", "Musico", "Monitor" ou "Maestro". */
     private String tipo;
 
+    /**
+     * @return o nome da pessoa.
+     */
     @Override
     public String toString() {
         return nome;

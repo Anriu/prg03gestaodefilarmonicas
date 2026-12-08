@@ -24,10 +24,17 @@ import org.hibernate.proxy.HibernateProxy;
 @Setter
 public abstract class PersistenceEntity {
 
+    /** Identificador gerado pelo banco a partir de uma sequência. */
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
+    /**
+     * Duas entidades são iguais quando são da mesma classe e têm o mesmo ID.
+     *
+     * @param outro objeto comparado.
+     * @return {@code true} se representam o mesmo registro.
+     */
     @Override
     public boolean equals(Object outro) {
         if (this == outro) {
@@ -40,6 +47,9 @@ public abstract class PersistenceEntity {
         return meuId != null && meuId.equals(((PersistenceEntity) outro).getId());
     }
 
+    /**
+     * @return hash baseado apenas na classe, coerente com o {@code equals}.
+     */
     @Override
     public int hashCode() {
         // Constante por classe: não muda quando o ID é gerado no save.

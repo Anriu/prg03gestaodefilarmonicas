@@ -16,7 +16,6 @@ import lombok.Setter;
  *
  * @author anriu
  */
-
 @Entity
 @Table(name = "tb_aluno")
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -24,14 +23,19 @@ import lombok.Setter;
 @Setter
 public class Aluno extends Pessoa {
 
+    /** Matrícula do aluno na escola de música. */
     private String matricula;
-    
+
+    /** Instrumento que está com o aluno; {@code null} se nenhum. */
     @ManyToOne
     @JoinColumn(name = "instrumento_id")
     private Instrumento instrumento;
 
-    // Carregado junto com o aluno (EAGER): o ObjectMapperUtil copia os campos diretamente
-    // e não conseguiria ler um proxy LAZY ao montar o DTO de resposta.
+    /**
+     * Monitor que acompanha o aluno; {@code null} se nenhum.
+     * Carregado junto com o aluno (EAGER, padrão do {@code @ManyToOne}): o ObjectMapperUtil
+     * copia os campos diretamente e não conseguiria ler um proxy LAZY ao montar o DTO.
+     */
     @ManyToOne
     @JoinColumn(name = "monitor_id")
     private Monitor monitor;

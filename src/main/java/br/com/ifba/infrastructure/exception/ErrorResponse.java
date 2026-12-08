@@ -37,6 +37,10 @@ public class ErrorResponse {
     @JsonProperty("stackTrace")
     private String stackTrace;
 
+    /**
+     * @param status  código HTTP do erro.
+     * @param message mensagem exibida a quem chamou a API.
+     */
     public ErrorResponse(final int status, final String message) {
         this.status = status;
         this.message = message;

@@ -10,6 +10,7 @@ import java.io.Serial;
  */
 public class NotFoundException extends RuntimeException {
 
+    /** Versão da classe para serialização. */
     @Serial
     private static final long serialVersionUID = 1L;
 

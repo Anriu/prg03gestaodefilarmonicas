@@ -1,15 +1,15 @@
 package br.com.ifba.pessoa.controller;
 
-import jakarta.validation.Valid;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import br.com.ifba.pessoa.dto.PessoaGetResponseDto;
 import br.com.ifba.pessoa.dto.PessoaPostRequestDto;
 import br.com.ifba.pessoa.dto.PessoaPutRequestDto;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.pessoa.service.PessoaIService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,14 +24,15 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author anriu
  */
-
 @RestController
 @RequestMapping(path = "/pessoas")
 @RequiredArgsConstructor
 public class PessoaController {
 
+    /** Regras de negócio de Pessoa (injetado pelo construtor gerado pelo Lombok). */
     private final PessoaIService pessoaService;
 
+    /** Converte entidades em DTOs e vice-versa. */
     private final ObjectMapperUtil objectMapperUtil;
 
     /**

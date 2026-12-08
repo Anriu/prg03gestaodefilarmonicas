@@ -5,7 +5,7 @@ package br.com.ifba.fardamento.entity;
  *
  * @author anriu
  */
-public enum TipoPecaFardamento{
+public enum TipoPecaFardamento {
     BLAZER("Blazer"),
     BLUSA("Blusa"),
     CALCA("Calça"),
@@ -14,12 +14,19 @@ public enum TipoPecaFardamento{
     QUEPE("Quepe"),
     SAIA("Saia");
 
+    /** Nome legível da peça (ex.: "Calça"). */
     private final String descricao;
 
+    /**
+     * @param descricao nome legível da peça.
+     */
     TipoPecaFardamento(String descricao) {
         this.descricao = descricao;
     }
 
+    /**
+     * @return nome legível da peça.
+     */
     public String getDescricao() {
         return descricao;
     }

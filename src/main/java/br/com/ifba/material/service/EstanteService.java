@@ -18,13 +18,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EstanteService extends GenericServiceImpl<Estante> implements EstanteIService {
 
+    /** Acesso ao banco das estantes. */
     private final EstanteRepository estanteRepository;
 
+    /** @return repositório usado pelo CRUD genérico. */
     @Override
     protected JpaRepository<Estante, Long> getRepository() {
         return estanteRepository;
     }
 
+    /** Busca estantes cujo modelo contém o trecho informado. */
     @Override
     public List<Estante> findByModelo(String modelo) {
         return estanteRepository.findByModeloContainingIgnoreCase(modelo);

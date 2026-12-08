@@ -20,6 +20,7 @@ import lombok.Setter;
 @Setter
 public abstract class InstrumentoSopro extends Instrumento {
 
+    /** Afinação do instrumento (Dó, Si Bemol, Mi Bemol ou Fá). */
     @Enumerated(EnumType.STRING)
     private Tonalidade tonalidade;
 

@@ -1,6 +1,5 @@
 package br.com.ifba.fardamento.controller;
 
-import jakarta.validation.Valid;
 import br.com.ifba.fardamento.dto.PecaFardamentoGetResponseDto;
 import br.com.ifba.fardamento.dto.PecaFardamentoPostRequestDto;
 import br.com.ifba.fardamento.dto.PecaFardamentoPutRequestDto;
@@ -8,9 +7,10 @@ import br.com.ifba.fardamento.entity.PecaFardamento;
 import br.com.ifba.fardamento.entity.TipoPecaFardamento;
 import br.com.ifba.fardamento.service.PecaFardamentoIService;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,18 +25,19 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author anriu
  */
-
 @RestController
 @RequestMapping(path = "/pecasfardamento")
 @RequiredArgsConstructor
 public class PecaFardamentoController {
 
+    /** Regras de negócio de PecaFardamento (injetado pelo construtor gerado pelo Lombok). */
     private final PecaFardamentoIService pecaFardamentoService;
 
+    /** Converte entidades em DTOs e vice-versa. */
     private final ObjectMapperUtil objectMapperUtil;
 
     /**
-     * Lista as peça de fardamentos cadastradas na base de dados.
+     * Lista as peças de fardamento cadastradas na base de dados.
      * Rota: GET http://localhost:8080/pecasfardamento/findall (aceita ?page=0&size=10&sort=id,asc)
      * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
      * @return {@link Page} de {@link PecaFardamentoGetResponseDto} com status 200 (OK).

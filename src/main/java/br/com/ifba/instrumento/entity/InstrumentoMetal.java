@@ -16,8 +16,10 @@ import lombok.Setter;
 @Setter
 public class InstrumentoMetal extends InstrumentoSopro {
 
+    /** Quantidade de pistões. */
     private Integer qtdPistoes;
 
+    /** Indica se o instrumento tem rotor (ex.: trompa). */
     private boolean possuiRotor;
 
 }

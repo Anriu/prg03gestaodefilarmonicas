@@ -11,8 +11,20 @@ import java.util.List;
  */
 public interface PartituraIService extends GenericService<Partitura> {
 
+    /**
+     * Busca partituras pelo nome.
+     *
+     * @param nome trecho do nome.
+     * @return partituras encontradas.
+     */
     List<Partitura> findByNome(String nome);
 
+    /**
+     * Busca partituras pelo compositor.
+     *
+     * @param compositor trecho do nome do compositor.
+     * @return partituras encontradas.
+     */
     List<Partitura> findByCompositor(String compositor);
 
     /**

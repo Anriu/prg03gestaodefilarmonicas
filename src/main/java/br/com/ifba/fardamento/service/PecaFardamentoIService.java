@@ -12,6 +12,18 @@ import java.util.List;
  * @author anriu
  */
 public interface PecaFardamentoIService extends GenericService<PecaFardamento> {
+    /**
+     * Lista as peças de um tipo.
+     *
+     * @param tipoPeca tipo da peça.
+     * @return peças encontradas.
+     */
     List<PecaFardamento> findByTipoPeca(TipoPecaFardamento tipoPeca);
+    /**
+     * Lista as peças de um tamanho.
+     *
+     * @param tamanho tamanho exato (ex.: "M").
+     * @return peças encontradas.
+     */
     List<PecaFardamento> findByTamanho(String tamanho);
 }

@@ -15,14 +15,16 @@ import lombok.Setter;
  */
 @Entity
 @Table(name = "estantes")
-@Getter 
-@Setter 
+@Getter
+@Setter
 @NoArgsConstructor
 public class Estante extends PersistenceEntity {
 
+    /** Modelo da estante (ex.: dobrável, fixa). */
     @Column(name = "modelo", nullable = false)
     private String modelo;
 
+    /** Observações livres (estado de conservação, local etc.). */
     @Column(name = "observacoes")
     private String observacoes;
 }

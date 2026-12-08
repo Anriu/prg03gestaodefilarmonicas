@@ -14,6 +14,14 @@ import java.util.List;
  */
 @Repository
 public interface PecaFardamentoRepository extends JpaRepository<PecaFardamento, Long> {
+    /**
+     * @param tipoPeca tipo da peça.
+     * @return peças do tipo informado.
+     */
     List<PecaFardamento> findByTipoPeca(TipoPecaFardamento tipoPeca);
+    /**
+     * @param tamanho tamanho exato (ex.: "M").
+     * @return peças do tamanho informado.
+     */
     List<PecaFardamento> findByTamanho(String tamanho);
 }

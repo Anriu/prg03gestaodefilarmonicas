@@ -20,24 +20,30 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class FardaService extends GenericServiceImpl<Farda> implements FardaIService {
 
+    /** Acesso ao banco das fardas. */
     private final FardaRepository fardaRepository;
+    /** Usado para buscar as peças pelos IDs. */
     private final PecaFardamentoRepository pecaFardamentoRepository;
 
+    /** @return repositório usado pelo CRUD genérico. */
     @Override
     protected JpaRepository<Farda, Long> getRepository() {
         return fardaRepository;
     }
 
+    /** Lista as fardas do modelo informado. */
     @Override
     public List<Farda> findByTipoFarda(TipoFarda tipoFarda) {
         return fardaRepository.findByTipoFarda(tipoFarda);
     }
 
+    /** Busca fardas cujo nome contém o trecho informado. */
     @Override
     public List<Farda> findByNome(String nome) {
         return fardaRepository.findByNomeContainingIgnoreCase(nome);
     }
 
+    /** Resolve as peças pelos IDs e salva a farda. */
     @Override
     @Transactional
     public Farda save(Farda farda, List<Long> pecaIds) {
@@ -45,6 +51,7 @@ public class FardaService extends GenericServiceImpl<Farda> implements FardaISer
         return save(farda);
     }
 
+    /** Resolve as peças pelos IDs e atualiza a farda. */
     @Override
     @Transactional
     public Farda update(Farda farda, List<Long> pecaIds) {

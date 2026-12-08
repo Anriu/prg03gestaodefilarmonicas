@@ -10,9 +10,11 @@ import java.io.Serial;
  */
 public class BusinessException extends RuntimeException {
 
+    /** Versão da classe para serialização. */
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /** Cria a exceção sem mensagem. */
     public BusinessException() {
         super();
     }

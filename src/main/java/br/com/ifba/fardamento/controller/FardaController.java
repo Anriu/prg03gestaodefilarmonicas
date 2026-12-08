@@ -1,6 +1,5 @@
 package br.com.ifba.fardamento.controller;
 
-import jakarta.validation.Valid;
 import br.com.ifba.fardamento.dto.FardaGetResponseDto;
 import br.com.ifba.fardamento.dto.FardaPostRequestDto;
 import br.com.ifba.fardamento.dto.FardaPutRequestDto;
@@ -8,9 +7,10 @@ import br.com.ifba.fardamento.entity.Farda;
 import br.com.ifba.fardamento.entity.TipoFarda;
 import br.com.ifba.fardamento.service.FardaIService;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,14 +25,15 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author anriu
  */
-
 @RestController
 @RequestMapping(path = "/fardas")
 @RequiredArgsConstructor
 public class FardaController {
 
+    /** Regras de negócio de Farda (injetado pelo construtor gerado pelo Lombok). */
     private final FardaIService fardaService;
 
+    /** Converte entidades em DTOs e vice-versa. */
     private final ObjectMapperUtil objectMapperUtil;
 
     /**

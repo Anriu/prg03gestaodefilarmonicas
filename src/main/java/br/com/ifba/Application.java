@@ -16,6 +16,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class Application {
 
+    /**
+     * Ponto de entrada: sobe o servidor e todos os beans do Spring.
+     *
+     * @param args argumentos de linha de comando (não usados).
+     */
     public static void main(String[] args) {
 
         log.info("Inicializando sistema Spring Boot");

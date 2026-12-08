@@ -25,15 +25,20 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class EntregaFardaService extends GenericServiceImpl<EntregaFarda> implements EntregaFardaIService {
 
+    /** Acesso ao banco das entregas. */
     private final EntregaFardaRepository entregaFardaRepository;
+    /** Usado para buscar o músico pelo ID. */
     private final PessoaRepository pessoaRepository;
+    /** Usado para buscar as peças pelos IDs. */
     private final PecaFardamentoRepository pecaFardamentoRepository;
 
+    /** @return repositório usado pelo CRUD genérico. */
     @Override
     protected JpaRepository<EntregaFarda, Long> getRepository() {
         return entregaFardaRepository;
     }
 
+    /** Resolve o músico e as peças pelos IDs e salva a entrega. */
     @Override
     @Transactional
     public EntregaFarda save(EntregaFarda entrega, Long musicoId, List<Long> pecaIds) {
@@ -41,6 +46,7 @@ public class EntregaFardaService extends GenericServiceImpl<EntregaFarda> implem
         return save(entrega);
     }
 
+    /** Resolve o músico e as peças pelos IDs e atualiza a entrega. */
     @Override
     @Transactional
     public EntregaFarda update(EntregaFarda entrega, Long musicoId, List<Long> pecaIds) {
@@ -71,11 +77,13 @@ public class EntregaFardaService extends GenericServiceImpl<EntregaFarda> implem
         return super.update(entrega);
     }
 
+    /** Lista as entregas feitas ao músico informado. */
     @Override
     public List<EntregaFarda> findByMusico(Long musicoId) {
         return entregaFardaRepository.findByMusicoId(musicoId);
     }
 
+    /** Lista as entregas com devolução prevista antes de hoje. */
     @Override
     public List<EntregaFarda> listarDevolucoesAtrasadas() {
         return entregaFardaRepository.findByDataDevolucaoPrevistaBefore(LocalDate.now());
@@ -99,6 +107,12 @@ public class EntregaFardaService extends GenericServiceImpl<EntregaFarda> implem
         entrega.setPecasEntregues(buscarRelacionados(pecaFardamentoRepository, pecaIds, "Peça de fardamento"));
     }
 
+    /**
+     * Valida a entrega antes de salvar: exige o músico, usa a data de hoje se a entrega
+     * vier sem data e impede devolução prevista anterior à entrega.
+     *
+     * @param entrega entrega a validar.
+     */
     private void validar(EntregaFarda entrega) {
         if (entrega.getMusico() == null) {
             throw new BusinessException("A entrega precisa de um músico.");

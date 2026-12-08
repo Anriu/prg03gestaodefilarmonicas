@@ -27,11 +27,17 @@ import lombok.Setter;
 @Setter
 public abstract class Instrumento extends PersistenceEntity {
 
+    /** Nome do instrumento (ex.: Clarinete). */
     private String nome;
+    /** Família informada no cadastro: "Madeira", "Metal" ou "Percussão". */
     private String tipo;
+    /** Número de série do fabricante. */
     private String numSerie;
+    /** Marca do instrumento. */
     private String marca;
+    /** Modelo do instrumento. */
     private String modelo;
+    /** Estado de conservação (ex.: "Funcionando", "Quebrado"). */
     private String estadoConservacao;
 
     /**

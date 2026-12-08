@@ -18,6 +18,12 @@ import reactor.core.publisher.Mono;
 @Log4j2
 public class SpringClient {
 
+    /**
+     * Faz um GET em {@code /findall} e um POST em {@code /save} na API de estantes e
+     * mostra as respostas no log. A aplicação precisa estar rodando.
+     *
+     * @param args argumentos de linha de comando (não usados).
+     */
     public static void main(String[] args) {
         // Builder: monta o WebClient passo a passo, com a URL base da API que vamos consumir.
         WebClient webClient = WebClient.builder()

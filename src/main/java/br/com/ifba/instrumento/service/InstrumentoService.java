@@ -20,13 +20,16 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class InstrumentoService extends GenericServiceImpl<Instrumento> implements InstrumentoIService {
 
+    /** Acesso ao banco dos instrumentos. */
     private final InstrumentoRepository repository;
 
+    /** @return repositório usado pelo CRUD genérico. */
     @Override
     protected JpaRepository<Instrumento, Long> getRepository() {
         return repository;
     }
 
+    /** Lista os instrumentos que nenhum aluno está usando. */
     @Override
     public List<Instrumento> listarDisponiveis() {
         return repository.listarDisponiveis();

@@ -16,8 +16,10 @@ import lombok.Setter;
 @Setter
 public class InstrumentoPercussao extends Instrumento {
 
+    /** Tipo de pele (ex.: animal, sintética); {@code null} se não usa. */
     private String tipoPele;
 
+    /** Tipo de baqueta usada; {@code null} se não usa. */
     private String tipoBaqueta;
 
 }

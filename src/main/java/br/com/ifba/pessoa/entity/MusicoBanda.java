@@ -16,19 +16,20 @@ import lombok.Setter;
  *
  * @author anriu
  */
-
 @Entity
 @Table(name = "tb_musico_banda")
 @Getter
 @Setter
-public class MusicoBanda extends Aluno{
-    
-    
+public class MusicoBanda extends Aluno {
+
+
+    /** Naipe em que o músico toca (ex.: clarinetes, trompetes). */
     private String naipe;
-   
+
+    /** Farda atribuída ao músico. */
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "farda_id")
     private Farda farda;
-    
+
     // Próximos atributos previstos: Estante e Partituras do músico.
 }

@@ -10,6 +10,6 @@ import org.springframework.stereotype.Repository;
  * @author anriu
  */
 @Repository
-public interface PessoaRepository extends JpaRepository<Pessoa, Long>{
-    
+public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
+    // Usa apenas os métodos herdados do JpaRepository.
 }

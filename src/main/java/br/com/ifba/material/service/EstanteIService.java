@@ -11,5 +11,11 @@ import java.util.List;
  * @author anriu
  */
 public interface EstanteIService extends GenericService<Estante> {
+    /**
+     * Busca estantes pelo modelo.
+     *
+     * @param modelo trecho do modelo.
+     * @return estantes encontradas.
+     */
     List<Estante> findByModelo(String modelo);
 }

@@ -13,7 +13,7 @@ public interface InstrumentoIService extends GenericService<Instrumento> {
 
     /**
      * Lista os instrumentos que não estão alocados a nenhum aluno
-     * (usado no combo do cadastro de aluno).
+     * (rota {@code /instrumentos/listardisponiveis}).
      *
      * @return instrumentos disponíveis.
      */

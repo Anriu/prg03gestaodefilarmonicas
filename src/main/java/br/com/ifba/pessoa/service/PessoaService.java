@@ -23,14 +23,18 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class PessoaService extends GenericServiceImpl<Pessoa> implements PessoaIService {
 
+    /** Acesso ao banco das pessoas. */
     private final PessoaRepository repository;
+    /** Usado para buscar o instrumento do aluno pelo ID. */
     private final InstrumentoRepository instrumentoRepository;
 
+    /** @return repositório usado pelo CRUD genérico. */
     @Override
     protected JpaRepository<Pessoa, Long> getRepository() {
         return repository;
     }
 
+    /** Resolve o instrumento e o monitor pelos IDs e salva a pessoa. */
     @Override
     @Transactional
     public Pessoa save(Pessoa pessoa, Long instrumentoId, Long monitorId) {
@@ -38,6 +42,7 @@ public class PessoaService extends GenericServiceImpl<Pessoa> implements PessoaI
         return save(pessoa);
     }
 
+    /** Resolve o instrumento e o monitor pelos IDs e atualiza a pessoa. */
     @Override
     @Transactional
     public Pessoa update(Pessoa pessoa, Long instrumentoId, Long monitorId) {

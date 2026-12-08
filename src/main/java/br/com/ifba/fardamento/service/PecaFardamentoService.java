@@ -19,18 +19,22 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PecaFardamentoService extends GenericServiceImpl<PecaFardamento> implements PecaFardamentoIService {
 
+    /** Acesso ao banco das peças de fardamento. */
     private final PecaFardamentoRepository pecaFardamentoRepository;
 
+    /** @return repositório usado pelo CRUD genérico. */
     @Override
     protected JpaRepository<PecaFardamento, Long> getRepository() {
         return pecaFardamentoRepository;
     }
 
+    /** Lista as peças do tipo informado. */
     @Override
     public List<PecaFardamento> findByTipoPeca(TipoPecaFardamento tipoPeca) {
         return pecaFardamentoRepository.findByTipoPeca(tipoPeca);
     }
 
+    /** Lista as peças do tamanho informado. */
     @Override
     public List<PecaFardamento> findByTamanho(String tamanho) {
         return pecaFardamentoRepository.findByTamanho(tamanho);

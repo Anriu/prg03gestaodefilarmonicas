@@ -29,6 +29,12 @@ public abstract class GenericServiceImpl<T extends PersistenceEntity> implements
      */
     protected abstract JpaRepository<T, Long> getRepository();
 
+    /**
+     * Salva uma nova entidade.
+     *
+     * @param entity entidade a salvar.
+     * @return entidade salva (com ID).
+     */
     @Override
     @Transactional
     public T save(T entity) {
@@ -54,12 +60,24 @@ public abstract class GenericServiceImpl<T extends PersistenceEntity> implements
         return getRepository().save(entity);
     }
 
+    /**
+     * Remove uma entidade. Se ela ainda for referenciada por outra tabela, o banco recusa
+     * e o {@code ApiExceptionHandler} devolve 409.
+     *
+     * @param entity entidade a remover.
+     */
     @Override
     @Transactional
     public void delete(T entity) {
         getRepository().delete(entity);
     }
 
+    /**
+     * Lista as entidades de forma paginada, usando o {@code findAll(Pageable)} do JpaRepository.
+     *
+     * @param pageable número da página, tamanho e ordenação.
+     * @return página de entidades.
+     */
     @Override
     public Page<T> findAll(Pageable pageable) {
         return getRepository().findAll(pageable);

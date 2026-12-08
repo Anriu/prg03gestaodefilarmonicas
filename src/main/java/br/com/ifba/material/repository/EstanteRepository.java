@@ -13,5 +13,9 @@ import java.util.List;
  */
 @Repository
 public interface EstanteRepository extends JpaRepository<Estante, Long> {
+    /**
+     * @param modelo trecho do modelo (ignora maiúsculas/minúsculas).
+     * @return estantes cujo modelo contém o trecho.
+     */
     List<Estante> findByModeloContainingIgnoreCase(String modelo);
 }

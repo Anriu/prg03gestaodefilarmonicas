@@ -14,18 +14,21 @@ import java.util.List;
  */
 @Entity
 @Table(name = "fardas")
-@Getter 
+@Getter
 @Setter
 public class Farda extends PersistenceEntity {
 
+    /** Nome do conjunto (ex.: "Farda de gala"). */
     @Column(name = "nome_conjunto", nullable = false)
     private String nome;
 
+    /** Modelo da farda: masculina ou feminina. */
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_farda")
-    private TipoFarda tipoFarda; 
+    private TipoFarda tipoFarda;
 
-    
+
+    /** Peças que compõem o conjunto (tabela de ligação {@code farda_pecas}). */
     @ManyToMany
     @JoinTable(
         name = "farda_pecas",

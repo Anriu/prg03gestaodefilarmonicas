@@ -13,6 +13,14 @@ import java.util.List;
  */
 @Repository
 public interface PartituraRepository extends JpaRepository<Partitura, Long> {
+    /**
+     * @param nome trecho do nome (ignora maiúsculas/minúsculas).
+     * @return partituras cujo nome contém o trecho.
+     */
     List<Partitura> findByNomeContainingIgnoreCase(String nome);
+    /**
+     * @param compositor trecho do nome do compositor (ignora maiúsculas/minúsculas).
+     * @return partituras do compositor.
+     */
     List<Partitura> findByCompositorContainingIgnoreCase(String compositor);
 }

@@ -15,15 +15,16 @@ import lombok.Setter;
  *
  * @author anriu
  */
-
 @Entity
 @Table(name = "tb_monitor")
 @Getter
 @Setter
 public class Monitor extends MusicoBanda {
 
+    /** Alunos acompanhados pelo monitor (lado inverso de {@code Aluno.monitor}). */
     @OneToMany(mappedBy = "monitor")
     private List<Aluno> alunos = new ArrayList<>();
 
+    /** Valor da bolsa recebida pelo monitor. */
     private double bolsa;
 }

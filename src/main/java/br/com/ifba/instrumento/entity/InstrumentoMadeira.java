@@ -16,6 +16,7 @@ import lombok.Setter;
 @Setter
 public class InstrumentoMadeira extends InstrumentoSopro {
 
+    /** Tipo de palheta (simples, dupla); {@code null} se o instrumento não usa. */
     private String tipoPalheta;
 
 }
