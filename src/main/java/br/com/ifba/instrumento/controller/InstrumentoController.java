@@ -8,6 +8,8 @@ import br.com.ifba.instrumento.dto.InstrumentoPutRequestDto;
 import br.com.ifba.instrumento.entity.Instrumento;
 import br.com.ifba.instrumento.service.InstrumentoIService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,15 +36,15 @@ public class InstrumentoController {
 
     /**
      * Lista os instrumentos cadastrados na base de dados.
-     * Rota: GET http://localhost:8080/instrumentos/findall
-     * @return lista de {@link InstrumentoGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/instrumentos/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link InstrumentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<InstrumentoGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.instrumentoService.findAll(),
-                        InstrumentoGetResponseDto.class));
+                .body(this.instrumentoService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, InstrumentoGetResponseDto.class)));
     }
 
     /**

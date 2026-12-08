@@ -8,6 +8,8 @@ import br.com.ifba.material.dto.EstantePutRequestDto;
 import br.com.ifba.material.entity.Estante;
 import br.com.ifba.material.service.EstanteIService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,15 +36,15 @@ public class EstanteController {
 
     /**
      * Lista as estantes cadastradas na base de dados.
-     * Rota: GET http://localhost:8080/estantes/findall
-     * @return lista de {@link EstanteGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/estantes/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link EstanteGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<EstanteGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.estanteService.findAll(),
-                        EstanteGetResponseDto.class));
+                .body(this.estanteService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, EstanteGetResponseDto.class)));
     }
 
     /**

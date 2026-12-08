@@ -8,6 +8,8 @@ import br.com.ifba.pessoa.dto.PessoaPutRequestDto;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.pessoa.service.PessoaIService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,15 +36,15 @@ public class PessoaController {
 
     /**
      * Lista as pessoas cadastradas na base de dados.
-     * Rota: GET http://localhost:8080/pessoas/findall
-     * @return lista de {@link PessoaGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/pessoas/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link PessoaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<PessoaGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.pessoaService.findAll(),
-                        PessoaGetResponseDto.class));
+                .body(this.pessoaService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, PessoaGetResponseDto.class)));
     }
 
     /**

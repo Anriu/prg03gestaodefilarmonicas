@@ -8,6 +8,8 @@ import br.com.ifba.material.dto.PartituraPutRequestDto;
 import br.com.ifba.material.entity.Partitura;
 import br.com.ifba.material.service.PartituraIService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,15 +36,15 @@ public class PartituraController {
 
     /**
      * Lista as partituras cadastradas na base de dados.
-     * Rota: GET http://localhost:8080/partituras/findall
-     * @return lista de {@link PartituraGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/partituras/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link PartituraGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<PartituraGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.partituraService.findAll(),
-                        PartituraGetResponseDto.class));
+                .body(this.partituraService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, PartituraGetResponseDto.class)));
     }
 
     /**

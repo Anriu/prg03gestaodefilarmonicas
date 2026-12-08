@@ -9,6 +9,8 @@ import br.com.ifba.fardamento.entity.TipoPecaFardamento;
 import br.com.ifba.fardamento.service.PecaFardamentoIService;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,15 +37,15 @@ public class PecaFardamentoController {
 
     /**
      * Lista as peça de fardamentos cadastradas na base de dados.
-     * Rota: GET http://localhost:8080/pecasfardamento/findall
-     * @return lista de {@link PecaFardamentoGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/pecasfardamento/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link PecaFardamentoGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<PecaFardamentoGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.pecaFardamentoService.findAll(),
-                        PecaFardamentoGetResponseDto.class));
+                .body(this.pecaFardamentoService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, PecaFardamentoGetResponseDto.class)));
     }
 
     /**

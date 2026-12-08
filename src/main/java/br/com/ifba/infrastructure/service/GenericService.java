@@ -3,7 +3,8 @@ package br.com.ifba.infrastructure.service;
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import br.com.ifba.infrastructure.exception.BusinessException;
 import br.com.ifba.infrastructure.exception.NotFoundException;
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 /**
  * Interface genérica responsável por definir as operações básicas de CRUD.
@@ -38,11 +39,12 @@ public interface GenericService<T extends PersistenceEntity> {
     void delete(T entity);
 
     /**
-     * Lista todas as entidades.
+     * Lista as entidades de forma paginada.
      *
-     * @return lista (vazia se não houver registros).
+     * @param pageable número da página, tamanho e ordenação.
+     * @return página de entidades (vazia se não houver registros).
      */
-    List<T> findAll();
+    Page<T> findAll(Pageable pageable);
 
     /**
      * Busca uma entidade pelo ID.

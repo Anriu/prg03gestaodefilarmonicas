@@ -12,6 +12,7 @@ As telas Swing foram removidas: o projeto agora é uma **API REST**, com as cama
 | Framework | Spring Boot 4.0.x (Spring Data JPA) |
 | Banco | PostgreSQL (Supabase) |
 | Produtividade | Lombok · ModelMapper (conversão entidade ↔ DTO) · Bean Validation (validação dos DTOs) |
+| Integração | WebClient (Spring WebFlux) no `SpringClient`, cliente da própria API |
 | Build | Maven (wrapper `mvnw` incluso) |
 
 ## Pré-requisitos
@@ -39,6 +40,7 @@ Ou pelo NetBeans: *Run Project* (classe principal `br.com.ifba.Application`).
 ```
 br.com.ifba
 ├── Application.java          inicializa o Spring Boot
+├── client/                   SpringClient: consome a própria API com WebClient
 ├── infrastructure/           entidade base, GenericService, ObjectMapperUtil e exceções
 ├── instrumento/              entity · repository · service · dto · controller
 ├── pessoa/                   entity · repository · service · dto · controller

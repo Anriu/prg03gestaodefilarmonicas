@@ -8,6 +8,8 @@ import br.com.ifba.fardamento.entity.EntregaFarda;
 import br.com.ifba.fardamento.service.EntregaFardaIService;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,15 +36,15 @@ public class EntregaFardaController {
 
     /**
      * Lista as entrega de fardas cadastradas na base de dados.
-     * Rota: GET http://localhost:8080/entregasfarda/findall
-     * @return lista de {@link EntregaFardaGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/entregasfarda/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link EntregaFardaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<EntregaFardaGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.entregaFardaService.findAll(),
-                        EntregaFardaGetResponseDto.class));
+                .body(this.entregaFardaService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, EntregaFardaGetResponseDto.class)));
     }
 
     /**

@@ -9,6 +9,8 @@ import br.com.ifba.fardamento.entity.TipoFarda;
 import br.com.ifba.fardamento.service.FardaIService;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,15 +37,15 @@ public class FardaController {
 
     /**
      * Lista as fardas cadastradas na base de dados.
-     * Rota: GET http://localhost:8080/fardas/findall
-     * @return lista de {@link FardaGetResponseDto} com status 200 (OK).
+     * Rota: GET http://localhost:8080/fardas/findall (aceita ?page=0&size=10&sort=id,asc)
+     * @param pageable página, quantidade de registros por página e ordenação, lidos da URL.
+     * @return {@link Page} de {@link FardaGetResponseDto} com status 200 (OK).
      */
     @GetMapping(path = "/findall", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<Page<FardaGetResponseDto>> findAll(Pageable pageable) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(objectMapperUtil.mapAll(
-                        this.fardaService.findAll(),
-                        FardaGetResponseDto.class));
+                .body(this.fardaService.findAll(pageable).map(c -> objectMapperUtil.
+                        map(c, FardaGetResponseDto.class)));
     }
 
     /**

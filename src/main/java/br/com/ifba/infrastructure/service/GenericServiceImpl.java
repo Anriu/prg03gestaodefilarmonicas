@@ -5,6 +5,8 @@ import br.com.ifba.infrastructure.exception.BusinessException;
 import br.com.ifba.infrastructure.exception.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,8 +61,8 @@ public abstract class GenericServiceImpl<T extends PersistenceEntity> implements
     }
 
     @Override
-    public List<T> findAll() {
-        return getRepository().findAll();
+    public Page<T> findAll(Pageable pageable) {
+        return getRepository().findAll(pageable);
     }
 
     /**

@@ -34,7 +34,7 @@ As telas Swing foram removidas. O sistema agora é uma **API REST**: qualquer cl
 | Classe | Papel |
 |---|---|
 | `entity.PersistenceEntity` | Superclasse das entidades: `id` gerado por sequência e `equals`/`hashCode` pelo ID. |
-| `service.GenericService<T>` / `GenericServiceImpl<T>` | CRUD padrão (`save`, `update`, `delete`, `findAll`, `findById`). `findById` e `update` lançam `NotFoundException` para ID inexistente. Também oferece `buscarRelacionado` e `buscarRelacionados`, que transformam IDs em entidades. |
+| `service.GenericService<T>` / `GenericServiceImpl<T>` | CRUD padrão (`save`, `update`, `delete`, `findAll` paginado, `findById`). `findById` e `update` lançam `NotFoundException` para ID inexistente. Também oferece `buscarRelacionado` e `buscarRelacionados`, que transformam IDs em entidades. |
 | `mapper.ObjectMapperUtil` | Conversão entidade ↔ DTO com a biblioteca **ModelMapper** (`map` e `mapAll`). |
 | `exception.BusinessException` | Regra de negócio violada → **400**. |
 | `exception.NotFoundException` | Registro inexistente → **404**. |
@@ -64,7 +64,7 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
-| `GET` | `/{recurso}/findall` | — | `200` com a lista |
+| `GET` | `/{recurso}/findall` (`?page=&size=&sort=`) | — | `200` com uma página de registros |
 | `GET` | `/{recurso}/findbyid/{id}` | — | `200`, ou `404` se não existir |
 | `POST` | `/{recurso}/save` | `XPostRequestDto` | `201` com o registro salvo |
 | `PUT` | `/{recurso}/update` | `XPutRequestDto` (com `id`) | `200`, ou `404` se o `id` não existir |
@@ -79,6 +79,20 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 | Peça de fardamento | `/pecasfardamento` | `/findbytipopeca?tipoPeca=`, `/findbytamanho?tamanho=` |
 | Farda | `/fardas` | `/findbytipofarda?tipoFarda=`, `/findbynome?nome=` |
 | Entrega de farda | `/entregasfarda` | `/findbymusico?musicoId=`, `/listardevolucoesatrasadas` |
+
+### Paginação no `findall`
+
+Os `findall` recebem um `Pageable` como parâmetro e devolvem `ResponseEntity<Page<XGetResponseDto>>`. O Service repassa o `Pageable` para o `findAll(pageable)` que o `JpaRepository` já oferece. No controller, o `map` da `Page` converte cada entidade em DTO com a lambda `c -> objectMapperUtil.map(c, XGetResponseDto.class)`.
+
+A página, o tamanho e a ordenação vêm da URL. Sem parâmetros, o Spring usa a página `0` com `20` registros.
+
+| Parâmetro | Exemplo |
+|---|---|
+| `page` (começa em 0) | `/estantes/findall?page=1` |
+| `size` (registros por página) | `/estantes/findall?size=3` |
+| `sort` (campo e direção) | `/pessoas/findall?sort=nome,desc` |
+
+A resposta traz a lista em `content` e os dados da paginação em `pageable`, `totalPages`, `totalElements`, `size`, `number` etc.
 
 ### Exemplos de corpo (POST)
 
@@ -102,6 +116,15 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 No `PUT`, envie o mesmo corpo com o `id` do registro.
 
 **Enums:** `tonalidade` usa o nome amigável (`"Dó"`, `"Si Bemol"`, `"Mi Bemol"`, `"Fá"`), porque o enum `Tonalidade` sobrescreve o `toString()`. Os demais enums usam o nome da constante (`"BLUSA"`, `"DISPONIVEL"`, `"MASCULINA"`).
+
+## Consumo da API com WebClient
+
+A classe `client.SpringClient` é um cliente da própria API, feito com o `WebClient` do Spring WebFlux (dependência `spring-boot-starter-webflux`). Ela monta o WebClient com o builder, definindo a URL base (`http://localhost:8080/estantes/`) e o cabeçalho `Content-Type: application/json`, e faz duas requisições:
+
+- **GET** `/findall`: `webClient.get().uri("/findall").retrieve().bodyToMono(String.class).block()`
+- **POST** `/save`: envia um `EstantePostRequestDto` com `.body(Mono.just(dto), EstantePostRequestDto.class)`
+
+O `block()` espera a resposta, deixando a chamada síncrona. Para testar, suba a aplicação e depois execute o `main` do `SpringClient`: as respostas aparecem no log.
 
 ## Validação de campos
 
