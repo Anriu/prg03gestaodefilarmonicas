@@ -31,4 +31,13 @@ public interface LicaoIService extends GenericService<Licao> {
      * @return questões da lição, na ordem do exercício.
      */
     List<Questao> questoesDa(Long licaoId);
+
+    /**
+     * Cria a trilha inicial de teoria, somente se ainda não existir nenhuma lição.
+     *
+     * @param licoes lições na ordem da trilha.
+     * @param questoes questões, cada uma já ligada à sua lição.
+     * @return {@code true} se a trilha foi criada; {@code false} se já havia lições.
+     */
+    boolean criarTrilhaInicial(List<Licao> licoes, List<Questao> questoes);
 }

@@ -79,4 +79,16 @@ public class LicaoService extends GenericServiceImpl<Licao> implements LicaoISer
     public List<Questao> questoesDa(Long licaoId) {
         return questaoRepository.findByLicaoIdOrderByOrdemAscIdAsc(licaoId);
     }
+
+    /** Salva as lições e depois as questões, numa única transação, se o banco ainda não tiver lições. */
+    @Override
+    @Transactional
+    public boolean criarTrilhaInicial(List<Licao> licoes, List<Questao> questoes) {
+        if (licaoRepository.count() > 0) {
+            return false;
+        }
+        licaoRepository.saveAll(licoes);
+        questaoRepository.saveAll(questoes);
+        return true;
+    }
 }
