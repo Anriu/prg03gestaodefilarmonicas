@@ -30,7 +30,11 @@ Os testes abaixo seguem uma ordem, porque os cadastros dependem uns dos outros. 
 | 2 | `POST /pessoas/save` | `{"tipo":"Monitor","nome":"Carlos Lima","naipe":"Clarinetes","bolsa":300}` | `201` |
 | 3 | `POST /pessoas/save` | `{"tipo":"Aluno","nome":"Maria Souza","instrumentoId":1,"monitorId":2}` | `201`, com `instrumento` e `monitor` resumidos |
 | 4 | `POST /estantes/save` | `{"modelo":"Dobrável"}` | `201` |
-| 5 | `POST /partituras/save` | `{"nome":"Dois Corações","instrumentoIds":[1]}` | `201` |
+| 5 | `POST /partituras/save` | `{"nome":"Dois Corações","tipo":"MUSICA_UNICA"}` | `201` |
+| 5b | `POST /partesinstrumentais/save` | `{"partituraId":5,"voz":"Clarinete 1","naipe":"Clarinetes"}` | `201`, com `arquivo` nulo |
+| 5c | `POST /apresentacoes/save` | `{"data":"2026-12-24","local":"Praça da Matriz","musicoIds":[2],"partituraIds":[5]}` | `201` |
+| 5d | `POST /materiais/save` | `{"tipo":"Palheta","marca":"Vandoren","quantidadeEstoque":10}` | `201` |
+| 5e | `POST /entregasmaterial/save` | `{"musicoId":2,"materialId":<id da palheta>,"quantidade":3}` | `201`; a palheta passa a ter 7 em estoque |
 | 6 | `POST /pecasfardamento/save` | `{"tipoPeca":"BLUSA","tamanho":"M","quantidadeEstoque":5}` | `201` |
 | 7 | `POST /fardas/save` | `{"nome":"Farda de gala","tipoFarda":"MASCULINA","pecaIds":[1]}` | `201` |
 | 8 | `POST /entregasfarda/save` | `{"musicoId":2,"pecaIds":[1]}` | `201`, com `dataEntrega` igual a hoje |
@@ -66,6 +70,34 @@ Os testes abaixo seguem uma ordem, porque os cadastros dependem uns dos outros. 
 | `GET /estantes/findall?page=0&size=2` | no máximo 2 registros, `totalPages` calculado |
 | `GET /pessoas/findall?sort=nome,desc` | pessoas em ordem alfabética decrescente |
 | `GET /estantes/findall?page=50` | `200` com `content` vazio |
+
+### 5. Upload de PDF
+
+No Postman, para enviar um arquivo:
+1. Método `POST` e URL `http://localhost:8080/partesinstrumentais/uploadarquivo/{id}`.
+2. Aba **Body** → **form-data**.
+3. Na linha nova, digite `arquivo` no campo *Key*, troque o tipo de *Text* para **File** e escolha o PDF em *Value*.
+4. Envie. A resposta traz `"arquivo": "parte-{id}.pdf"`.
+
+| Requisição | Esperado |
+|---|---|
+| Upload de um PDF numa parte | `200`, com o nome do arquivo |
+| Upload de um `.png` ou `.txt` | `400`, "O arquivo enviado não é um PDF." |
+| `GET /partesinstrumentais/downloadarquivo/{id}` | `200`, o Postman mostra o PDF |
+| Download de uma parte sem PDF | `404` |
+| `POST /partituras/uploadgrade/{id}` e `GET /partituras/downloadgrade/{id}` | mesmo comportamento, para a grade do maestro |
+| `PUT /partesinstrumentais/update` depois do upload | `200`, e o `arquivo` continua lá |
+
+Os arquivos ficam na pasta `arquivos/` do projeto, que está no `.gitignore`.
+
+### 6. Estoque de material
+
+| Requisição | Esperado |
+|---|---|
+| `POST /entregasmaterial/save` com quantidade maior que o estoque | `400`, mostrando o disponível |
+| `PUT /entregasmaterial/update` mudando a quantidade de 3 para 5 | `200`; o estoque cai mais 2 |
+| `DELETE /entregasmaterial/delete/{id}` | `200`; a quantidade volta ao estoque |
+| `GET /materiais/listarestoquebaixo?limite=10` | materiais com 10 ou menos em estoque |
 
 ## Testando o WebClient (`SpringClient`)
 

@@ -40,12 +40,42 @@ Instrumento (abstrata)       tb_instrumento
 | `InstrumentoMetal` | `qtdPistoes`, `possuiRotor` |
 | `InstrumentoPercussao` | `tipoPele`, `tipoBaqueta` (`null` = não usa) |
 
-## Material
+## Material e repertório
 
 | Entidade | Tabela | Campos |
 |---|---|---|
-| `Partitura` | `partituras` | `nome`, `arranjador`, `compositor`, `estilo`, `tipoMusical`, `instrumentos` (N:N via `partitura_instrumentos`) |
+| `Partitura` | `partituras` | `nome`, `compositor`, `arranjador`, `anoPublicacao`, `estilo`, `tipo` (enum `TipoMusica`: `MUSICA_UNICA`, `POT_POURRI`, `MEDLEY`, `FANTASIA`), `gradeMaestro` (nome do PDF), `partes` (lado inverso de `ParteInstrumental.partitura`) |
+| `ParteInstrumental` | `partes_instrumentais` | `partitura` (→ Partitura), `voz`, `naipe`, `arquivo` (nome do PDF), `paginaInicial`, `paginaFinal` |
 | `Estante` | `estantes` | `modelo`, `observacoes` |
+
+## Apresentações
+
+| Entidade | Tabela | Campos |
+|---|---|---|
+| `Apresentacao` | `apresentacoes` | `data`, `horario`, `local` (coluna `local_apresentacao`), `descricao`, `musicos` (N:N com MusicoBanda via `apresentacao_musicos`), `repertorio` (N:N com Partitura via `apresentacao_repertorio`, com a coluna `ordem`) |
+
+## Materiais avulsos — herança `JOINED`
+
+```
+Material (abstrata)          tb_material
+ ├─ Palheta                  tb_palheta
+ ├─ OleoLubrificante         tb_oleo_lubrificante
+ ├─ Baqueta                  tb_baqueta
+ ├─ Pele                     tb_pele
+ └─ Bocal                    tb_bocal
+```
+
+| Entidade | Campos |
+|---|---|
+| `Material` | `tipo` (`"Palheta"`, `"OleoLubrificante"`, `"Baqueta"`, `"Pele"`, `"Bocal"`), `marca`, `modelo`, `quantidadeEstoque` |
+| `Palheta` | `tipoPalheta`, `numeracao`, `instrumentoIndicado` |
+| `OleoLubrificante` | `tipoOleo`, `volumeMl` |
+| `Baqueta` | `tipoBaqueta` |
+| `Pele` | `tipoPele`, `diametro` |
+| `Bocal` | `tamanho`, `instrumentoIndicado` |
+| `EntregaMaterial` (`entregas_material`) | `musico` (→ MusicoBanda), `material` (→ Material), `quantidade`, `dataEntrega` |
+
+Palhetas, óleos e baquetas são entregues aos músicos. Peles só entram na manutenção da percussão e bocais são compra rara, mas todos ficam no mesmo cadastro com estoque.
 
 ## Fardamento
 
@@ -61,7 +91,11 @@ Instrumento (abstrata)       tb_instrumento
 Aluno ──N:1──▶ Instrumento          (aluno_id não existe mais em tb_instrumento; o vínculo fica em tb_aluno.instrumento_id)
 Aluno ──N:1──▶ Monitor
 MusicoBanda ──1:1──▶ Farda
-Partitura ──N:N──▶ Instrumento
+ParteInstrumental ──N:1──▶ Partitura
+Apresentacao ──N:N──▶ MusicoBanda
+Apresentacao ──N:N──▶ Partitura   (ordem de execução)
+EntregaMaterial ──N:1──▶ MusicoBanda
+EntregaMaterial ──N:1──▶ Material
 Farda ──N:N──▶ PecaFardamento
 EntregaFarda ──N:1──▶ MusicoBanda
 EntregaFarda ──N:N──▶ PecaFardamento
@@ -72,14 +106,21 @@ EntregaFarda ──N:N──▶ PecaFardamento
 | Regra | Onde |
 |---|---|
 | Instrumento disponível = nenhum aluno o está usando | `InstrumentoRepository.listarDisponiveis()` |
-| Instrumento alocado a um aluno ou vinculado a partituras não pode ser excluído | `InstrumentoService.delete()` |
+| Instrumento alocado a um aluno não pode ser excluído | `InstrumentoService.delete()` |
 | Entrega de farda exige um músico | `EntregaFardaService.save()/update()` |
 | Sem data de entrega informada, usa a data de hoje | `EntregaFardaService.save()/update()` |
 | Devolução prevista não pode ser anterior à entrega | `EntregaFardaService.save()/update()` |
 | Devolução atrasada = data prevista anterior a hoje | `EntregaFardaService.listarDevolucoesAtrasadas()` |
+| Parte instrumental: página final não pode ser menor que a inicial | `ParteInstrumentalService.save()/update()` |
+| `PUT` de partitura e de parte mantém os PDFs já enviados; excluir a partitura apaga as partes e os PDFs | `PartituraService`, `ParteInstrumentalService` |
+| Arquivo enviado precisa ser PDF | `ArquivoService.salvarPdf()` |
+| Apresentação só aceita músicos da banda (MusicoBanda ou Monitor) e guarda o repertório na ordem enviada | `ApresentacaoService.save()/update()` |
+| Material: tipo não muda no update; estoque começa em 0 | `MaterialService` |
+| Entrega de material desconta do estoque e recusa se não houver quantidade; update corrige o estoque; excluir devolve | `EntregaMaterialService` |
 | Exclusão de registro ainda referenciado é recusada pelo banco (chave estrangeira) | Todos os módulos |
 
 ## Observações sobre o banco
 
 - A coluna `tb_instrumento.aluno_id` (vínculo duplicado que nunca era preenchido) deixou de ser mapeada. O Hibernate não a remove sozinho; pode ser apagada com `ALTER TABLE tb_instrumento DROP COLUMN aluno_id;`.
+- A tabela `partitura_instrumentos` e a coluna `partituras.tipo_musical` deixaram de ser usadas quando a partitura passou a ter partes. O Hibernate não as apaga; podem ser removidas com `DROP TABLE partitura_instrumentos;` e `ALTER TABLE partituras DROP COLUMN tipo_musical;`. Enquanto a tabela existir, um instrumento que estava ligado a uma partitura antiga não pode ser excluído (409).
 - A data de nascimento continua na coluna `data_nascinmento`. Só o atributo Java foi renomeado, então nenhum dado é perdido.

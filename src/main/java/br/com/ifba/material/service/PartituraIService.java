@@ -1,8 +1,13 @@
 package br.com.ifba.material.service;
 
+import br.com.ifba.infrastructure.exception.BusinessException;
+import br.com.ifba.infrastructure.exception.NotFoundException;
 import br.com.ifba.infrastructure.service.GenericService;
 import br.com.ifba.material.entity.Partitura;
+import br.com.ifba.material.entity.TipoMusica;
 import java.util.List;
+import org.springframework.core.io.Resource;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Interface de contrato para as regras de negócio de Partitura.
@@ -28,20 +33,30 @@ public interface PartituraIService extends GenericService<Partitura> {
     List<Partitura> findByCompositor(String compositor);
 
     /**
-     * Salva uma partitura vinculando os instrumentos informados pelos IDs.
+     * Lista as partituras de um formato.
      *
-     * @param partitura      partitura a salvar.
-     * @param instrumentoIds IDs dos instrumentos; vazio/nulo para nenhum.
-     * @return partitura salva.
+     * @param tipo formato da obra.
+     * @return partituras encontradas.
      */
-    Partitura save(Partitura partitura, List<Long> instrumentoIds);
+    List<Partitura> findByTipo(TipoMusica tipo);
 
     /**
-     * Atualiza uma partitura vinculando os instrumentos informados pelos IDs.
+     * Envia (ou substitui) o PDF da grade do maestro.
      *
-     * @param partitura      partitura com o ID preenchido.
-     * @param instrumentoIds IDs dos instrumentos; vazio/nulo para nenhum.
+     * @param id      ID da partitura.
+     * @param arquivo PDF recebido.
      * @return partitura atualizada.
+     * @throws NotFoundException se a partitura não existir.
+     * @throws BusinessException se o arquivo não for um PDF.
      */
-    Partitura update(Partitura partitura, List<Long> instrumentoIds);
+    Partitura enviarGrade(Long id, MultipartFile arquivo);
+
+    /**
+     * Carrega o PDF da grade do maestro.
+     *
+     * @param id ID da partitura.
+     * @return o arquivo.
+     * @throws NotFoundException se a partitura não existir ou ainda não tiver grade.
+     */
+    Resource baixarGrade(Long id);
 }

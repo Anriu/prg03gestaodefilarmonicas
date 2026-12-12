@@ -13,6 +13,7 @@ O que cada atividade da disciplina acrescentou ao projeto, na ordem dos commits.
 | Aula 21: transações, validações e handler | `feat: aplica transações, validações de campos e handler de exceções de validação` | Bean Validation nos DTOs de entrada com `@Valid`. O handler devolve a lista `errors` no formato `"campo: mensagem"`. Escritas com `@Transactional`. |
 | Aula 22: paginação e WebClient | `feat: adiciona paginação no findAll e consumo da API com WebClient` | `findall` com `Pageable` e retorno `Page<XGetResponseDto>`. `SpringClient` consumindo a própria API com WebClient. |
 | Revisão final | `docs: comenta o código restante e corrige inconsistências da revisão` | Javadoc em todas as classes e correção de comentários e documentos desatualizados. |
+| Repertório, apresentações e materiais | `feat: adiciona repertório com PDFs, apresentações e materiais avulsos` | Partitura reformulada com partes instrumentais e upload/download de PDF; apresentações com músicos e repertório; materiais avulsos com entregas que controlam o estoque. Segue o diagrama de classes atualizado. |
 
 ## Onde ver cada conteúdo no código
 

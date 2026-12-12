@@ -1,6 +1,6 @@
 # prg03gestaodefilarmonicas — Gestão de Filarmônicas
 
-Backend em **Java + Spring Boot** para gestão de bandas filarmônicas: acervo de **instrumentos**, **pessoas** (alunos, músicos, monitores e maestros), **partituras**, **estantes** e **fardamento** (peças, fardas e entregas).
+Backend em **Java + Spring Boot** para gestão de bandas filarmônicas: acervo de **instrumentos**, **pessoas** (alunos, músicos, monitores e maestros), **repertório** (partituras com as partes de cada voz em PDF), **apresentações**, **estantes**, **materiais avulsos** (palhetas, óleos, baquetas, peles e bocais, com entregas e estoque) e **fardamento** (peças, fardas e entregas).
 
 As telas Swing foram removidas: o projeto agora é uma **API REST**, com as camadas **Controller → Service → Repository → Entity**. Os endpoints de todos os recursos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#endpoints-rest).
 
@@ -41,10 +41,12 @@ Ou pelo IntelliJ IDEA: botão ▶ na classe principal `br.com.ifba.Application`.
 br.com.ifba
 ├── Application.java          inicializa o Spring Boot
 ├── client/                   SpringClient: consome a própria API com WebClient
-├── infrastructure/           entidade base, GenericService, ObjectMapperUtil e exceções
+├── infrastructure/           entidade base, GenericService, ObjectMapperUtil, exceções e armazenamento de PDFs
 ├── instrumento/              entity · repository · service · dto · controller
 ├── pessoa/                   entity · repository · service · dto · controller
-├── material/                 partituras e estantes
+├── material/                 partituras, partes instrumentais (PDF) e estantes
+├── apresentacao/             apresentações (músicos escalados e repertório)
+├── acessorio/                materiais avulsos e entregas de material
 └── fardamento/               peças, fardas e entregas
 ```
 
@@ -54,7 +56,9 @@ br.com.ifba
 |---|---|
 | instrumento | `Instrumento` (madeira, metal, percussão) |
 | pessoa | `Pessoa` (aluno, músico, monitor, maestro) |
-| material | `Partitura`, `Estante` |
+| material | `Partitura`, `ParteInstrumental`, `Estante` |
+| apresentacao | `Apresentacao` |
+| acessorio | `Material` (palheta, óleo lubrificante, baqueta, pele, bocal), `EntregaMaterial` |
 | fardamento | `PecaFardamento`, `Farda`, `EntregaFarda` |
 
 ## Documentação

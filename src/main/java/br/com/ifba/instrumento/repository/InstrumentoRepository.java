@@ -38,11 +38,4 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
     @Query("select count(a) > 0 from Aluno a where a.instrumento.id = :id")
     boolean estaAlocadoAAluno(@Param("id") Long id);
 
-    /**
-     * @param id ID do instrumento.
-     * @return {@code true} se alguma partitura referencia o instrumento.
-     */
-    @Query("select count(p) > 0 from Partitura p join p.instrumentos i where i.id = :id")
-    boolean estaEmPartitura(@Param("id") Long id);
-
 }

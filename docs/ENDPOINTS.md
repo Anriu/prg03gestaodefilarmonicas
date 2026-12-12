@@ -6,7 +6,7 @@ Este documento detalha cada recurso. A visão geral das camadas está em [ARQUIT
 
 ## Padrão comum
 
-Os sete recursos seguem as mesmas rotas de CRUD:
+Os onze recursos seguem as mesmas rotas de CRUD:
 
 | Método | Rota | Corpo | Sucesso | Erros possíveis |
 |---|---|---|---|---|
@@ -90,7 +90,7 @@ A resposta tem os mesmos campos, mais o `id`. Campos que não pertencem ao tipo 
 **Regras**
 - `tipo` diferente dos três valores aceitos: `400`.
 - O `tipo` não pode mudar no `update`: `400`. Para trocar, exclua e cadastre de novo.
-- Não exclui instrumento que está com algum aluno ou que aparece em alguma partitura: `400`.
+- Não exclui instrumento que está com algum aluno: `400`.
 
 ---
 
@@ -133,18 +133,54 @@ Na resposta, `instrumento` e `monitor` vêm resumidos (`id`, `nome`, `tipo`).
 |---|---|
 | `GET /partituras/findbynome?nome=` | Partituras cujo nome contém o trecho (ignora maiúsculas). |
 | `GET /partituras/findbycompositor?compositor=` | Partituras do compositor (trecho do nome). |
+| `GET /partituras/findbytipo?tipo=` | Partituras de um formato (`MUSICA_UNICA`, `POT_POURRI`, `MEDLEY` ou `FANTASIA`). |
+| `POST /partituras/uploadgrade/{id}` | Envia o PDF da grade do maestro (`form-data`, campo `arquivo`). |
+| `GET /partituras/downloadgrade/{id}` | Abre o PDF da grade. |
 
 | Campo | Tipo | Regras |
 |---|---|---|
 | `nome` | texto | obrigatório, até 255 caracteres |
-| `arranjador`, `compositor`, `estilo`, `tipoMusical` | texto | — |
-| `instrumentoIds` | lista de números | IDs de instrumentos existentes |
+| `compositor`, `arranjador` | texto | até 255 caracteres |
+| `anoPublicacao` | número | entre 1000 e 2100 |
+| `estilo` | texto | — |
+| `tipo` | texto | `MUSICA_UNICA`, `POT_POURRI`, `MEDLEY` ou `FANTASIA` |
 
 ```json
-{ "nome": "Dois Corações", "compositor": "Pedro Salgado", "estilo": "Dobrado", "instrumentoIds": [1, 2] }
+{ "nome": "Dois Corações", "compositor": "Pedro Salgado", "anoPublicacao": 1952, "estilo": "Dobrado", "tipo": "MUSICA_UNICA" }
 ```
 
-Na resposta, `instrumentos` vem como lista resumida. Algum ID de instrumento inexistente: `404`, com os IDs que faltaram na mensagem.
+Na resposta vêm também `gradeMaestro` (nome do PDF, ou `null` se ainda não foi enviado) e `partes`, a lista resumida das partes (`id`, `voz`, `naipe`, `arquivo`).
+
+**Regras**
+- O `PUT` mantém a grade e as partes já cadastradas.
+- Excluir a partitura apaga as partes e os PDFs. Se ela estiver no repertório de alguma apresentação, o banco recusa: `409`.
+- Upload de arquivo que não é PDF: `400`. Download sem PDF enviado: `404`.
+
+---
+
+## Partes instrumentais — `/partesinstrumentais`
+
+Cada parte é a música para uma voz (ex.: "Clarinete 1"), com o PDF que o músico abre.
+
+| Rota extra | Descrição |
+|---|---|
+| `GET /partesinstrumentais/findbypartitura?partituraId=` | Partes de uma partitura, em ordem de voz. Devolve lista. |
+| `GET /partesinstrumentais/findbynaipe?naipe=` | Partes de um naipe em todas as partituras (ignora maiúsculas). |
+| `POST /partesinstrumentais/uploadarquivo/{id}` | Envia o PDF da parte (`form-data`, campo `arquivo`). |
+| `GET /partesinstrumentais/downloadarquivo/{id}` | Abre o PDF da parte. |
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `partituraId` | número | obrigatório; ID de uma partitura existente |
+| `voz` | texto | obrigatório, até 100 caracteres |
+| `naipe` | texto | até 100 caracteres |
+| `paginaInicial`, `paginaFinal` | número | maiores que zero; a final não pode ser menor que a inicial. Use quando o PDF tem a obra inteira. |
+
+```json
+{ "partituraId": 5, "voz": "Clarinete 1", "naipe": "Clarinetes" }
+```
+
+Na resposta, `partitura` vem resumida (`id`, `nome`, `compositor`) e `arquivo` traz o nome do PDF. O `PUT` mantém o PDF já enviado, e excluir a parte apaga o arquivo.
 
 ---
 
@@ -232,3 +268,85 @@ Na resposta, `pecas` traz as peças completas.
 - Devolução prevista antes da entrega: `400`.
 
 Na resposta, `musico` vem resumido e `pecasEntregues` traz as peças completas.
+
+---
+
+## Apresentações — `/apresentacoes`
+
+| Rota extra | Descrição |
+|---|---|
+| `GET /apresentacoes/listarproximas` | Apresentações de hoje em diante, da mais próxima para a mais distante. |
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `data` | data `AAAA-MM-DD` | obrigatório |
+| `horario` | hora `HH:mm` | — |
+| `local` | texto | obrigatório, até 255 caracteres |
+| `descricao` | texto | até 1000 caracteres |
+| `musicoIds` | lista de números | IDs de pessoas do tipo Musico ou Monitor |
+| `partituraIds` | lista de números | IDs de partituras, na ordem em que serão tocadas |
+
+```json
+{ "data": "2026-12-24", "horario": "19:30", "local": "Praça da Matriz", "descricao": "Concerto de Natal", "musicoIds": [4, 7], "partituraIds": [5, 6] }
+```
+
+Na resposta, `musicos` e `repertorio` vêm resumidos, e o repertório mantém a ordem enviada.
+
+**Regras**
+- ID de pessoa que não é músico da banda: `400`.
+- ID de músico ou de partitura inexistente: `404`.
+
+---
+
+## Materiais avulsos — `/materiais`
+
+Palhetas, óleos de lubrificação, baquetas, peles e bocais, todos com estoque.
+
+| Rota extra | Descrição |
+|---|---|
+| `GET /materiais/findbytipo?tipo=` | Materiais de um tipo (ex.: `Palheta`). |
+| `GET /materiais/listarestoquebaixo?limite=` | Materiais com estoque menor ou igual ao limite (padrão 5), do menor para o maior. |
+
+| Campo | Tipo | Regras | Vale para |
+|---|---|---|---|
+| `tipo` | texto | obrigatório: `"Palheta"`, `"OleoLubrificante"`, `"Baqueta"`, `"Pele"` ou `"Bocal"` | todos |
+| `marca`, `modelo` | texto | até 255 caracteres | todos |
+| `quantidadeEstoque` | número | maior ou igual a 0; se não vier, começa em 0 (no `PUT`, mantém o atual) | todos |
+| `tipoPalheta`, `numeracao`, `instrumentoIndicado` | texto | — | Palheta |
+| `tipoOleo` | texto | — | OleoLubrificante |
+| `volumeMl` | número | maior que 0 | OleoLubrificante |
+| `tipoBaqueta` | texto | — | Baqueta |
+| `tipoPele`, `diametro` | texto | — | Pele |
+| `tamanho`, `instrumentoIndicado` | texto | — | Bocal |
+
+```json
+{ "tipo": "Palheta", "marca": "Vandoren", "tipoPalheta": "simples", "numeracao": "2.5", "instrumentoIndicado": "Clarinete", "quantidadeEstoque": 20 }
+```
+
+Campos que não pertencem ao tipo não aparecem na resposta. O `tipo` não pode mudar no `update` (`400`), e um material que já foi entregue não pode ser excluído (`409`).
+
+---
+
+## Entregas de material — `/entregasmaterial`
+
+| Rota extra | Descrição |
+|---|---|
+| `GET /entregasmaterial/findbymusico?musicoId=` | Entregas feitas a um músico. |
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `musicoId` | número | obrigatório; pessoa do tipo Musico ou Monitor |
+| `materialId` | número | obrigatório; ID de um material existente |
+| `quantidade` | número | obrigatório, maior que 0 |
+| `dataEntrega` | data `AAAA-MM-DD` | não pode ser no futuro; se não vier, usa a data de hoje |
+
+```json
+{ "musicoId": 4, "materialId": 9, "quantidade": 2 }
+```
+
+**Estoque**
+- Ao salvar, a quantidade sai do estoque do material. Se não houver o suficiente: `400`, com o disponível na mensagem.
+- No `update`, a quantidade antiga volta ao estoque e a nova é descontada (também vale se trocar o material).
+- Ao excluir, a quantidade volta ao estoque.
+
+Na resposta, `musico` e `material` vêm resumidos.

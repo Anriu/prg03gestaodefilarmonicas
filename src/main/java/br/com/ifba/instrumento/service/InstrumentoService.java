@@ -60,16 +60,13 @@ public class InstrumentoService extends GenericServiceImpl<Instrumento> implemen
      * Impede excluir um instrumento em uso. Sem essa checagem o banco recusa a
      * exclusão por chave estrangeira e quem chamou recebe um erro técnico sem explicação.
      *
-     * @throws BusinessException se o instrumento estiver com um aluno ou em uma partitura.
+     * @throws BusinessException se o instrumento estiver com um aluno.
      */
     @Override
     @Transactional
     public void delete(Instrumento instrumento) {
         if (repository.estaAlocadoAAluno(instrumento.getId())) {
             throw new BusinessException("O instrumento está alocado a um aluno e não pode ser excluído.");
-        }
-        if (repository.estaEmPartitura(instrumento.getId())) {
-            throw new BusinessException("O instrumento está vinculado a partituras e não pode ser excluído.");
         }
         super.delete(instrumento);
     }

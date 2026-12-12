@@ -1,14 +1,15 @@
 package br.com.ifba.material.dto;
 
-import jakarta.validation.constraints.NotNull;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
  * DTO de entrada para atualizar uma partitura (PUT).
- * Contém os mesmos campos do {@link PartituraPostRequestDto} e o {@code id} do registro a alterar.
+ * Estende o {@link PartituraPostRequestDto} e acrescenta o {@code id}.
+ * A grade do maestro já enviada é mantida.
  *
  * @author anriu
  */

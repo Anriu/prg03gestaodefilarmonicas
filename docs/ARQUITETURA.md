@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Aplicação em camadas com Spring Boot, organizada **por funcionalidade** (`instrumento`, `pessoa`, `material`, `fardamento`). Cada pacote repete as mesmas camadas:
+Aplicação em camadas com Spring Boot, organizada **por funcionalidade** (`instrumento`, `pessoa`, `material`, `apresentacao`, `acessorio`, `fardamento`). Cada pacote repete as mesmas camadas:
 
 ```
 Controller (@RestController)                 → recebe/devolve DTOs e converte com o ObjectMapperUtil
@@ -36,6 +36,7 @@ As telas Swing foram removidas. O sistema agora é uma **API REST**: qualquer cl
 | `entity.PersistenceEntity` | Superclasse das entidades: `id` gerado por sequência e `equals`/`hashCode` pelo ID. |
 | `service.GenericService<T>` / `GenericServiceImpl<T>` | CRUD padrão (`save`, `update`, `delete`, `findAll` paginado, `findById`). `findById` e `update` lançam `NotFoundException` para ID inexistente. Também oferece `buscarRelacionado` e `buscarRelacionados`, que transformam IDs em entidades. |
 | `mapper.ObjectMapperUtil` | Conversão entidade ↔ DTO com a biblioteca **ModelMapper** (`map` e `mapAll`). |
+| `arquivo.ArquivoIService` / `ArquivoService` | Guarda os PDFs enviados numa pasta do servidor (`arquivos.diretorio`), lê e apaga. Recusa arquivos que não começam com a assinatura de PDF. |
 | `exception.BusinessException` | Regra de negócio violada → **400**. |
 | `exception.NotFoundException` | Registro inexistente → **404**. |
 | `exception.ErrorResponse` | Corpo JSON padrão dos erros (`timestamp`, `status`, `message` e, em erros de validação, `errors`). |
@@ -53,7 +54,7 @@ Cada recurso tem três DTOs:
 | `XPutRequestDto` | corpo do `PUT /update` | estende o Post e acrescenta o `id` |
 | `XGetResponseDto` | todas as respostas | dados que saem da API, com relacionamentos resumidos |
 
-**Relacionamentos por ID.** Na entrada, os vínculos chegam só como IDs (`instrumentoId`, `monitorId`, `musicoId`, `pecaIds`, `instrumentoIds`) e o Service busca as entidades. ID inexistente → 404. Na saída, o relacionamento vem resumido (`InstrumentoResumoResponseDto`, `PessoaResumoResponseDto`) ou completo, no caso das peças.
+**Relacionamentos por ID.** Na entrada, os vínculos chegam só como IDs (`instrumentoId`, `monitorId`, `musicoId`, `pecaIds`, `partituraId`, `musicoIds`, `partituraIds`, `materialId`) e o Service busca as entidades. ID inexistente → 404. Na saída, o relacionamento vem resumido (`InstrumentoResumoResponseDto`, `PessoaResumoResponseDto`) ou completo, no caso das peças.
 
 **Herança (Instrumento e Pessoa).** As classes base são abstratas, então o campo `tipo` do DTO define a subclasse criada (método `classeEntidade()` do DTO):
 `Instrumento` → `"Madeira"`, `"Metal"`, `"Percussão"`; `Pessoa` → `"Aluno"`, `"Musico"`, `"Monitor"`, `"Maestro"`. Na resposta, campos que não pertencem ao tipo são omitidos. O tipo não pode ser alterado no `update`.
@@ -74,7 +75,11 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 |---|---|---|
 | Instrumento | `/instrumentos` | `/listardisponiveis` |
 | Pessoa | `/pessoas` | — |
-| Partitura | `/partituras` | `/findbynome?nome=`, `/findbycompositor?compositor=` |
+| Partitura | `/partituras` | `/findbynome?nome=`, `/findbycompositor?compositor=`, `/findbytipo?tipo=`, `/downloadgrade/{id}` |
+| Parte instrumental | `/partesinstrumentais` | `/findbypartitura?partituraId=`, `/findbynaipe?naipe=`, `/downloadarquivo/{id}` |
+| Apresentação | `/apresentacoes` | `/listarproximas` |
+| Material avulso | `/materiais` | `/findbytipo?tipo=`, `/listarestoquebaixo?limite=` |
+| Entrega de material | `/entregasmaterial` | `/findbymusico?musicoId=` |
 | Estante | `/estantes` | `/findbymodelo?modelo=` |
 | Peça de fardamento | `/pecasfardamento` | `/findbytipopeca?tipoPeca=`, `/findbytamanho?tamanho=` |
 | Farda | `/fardas` | `/findbytipofarda?tipoFarda=`, `/findbynome?nome=` |
@@ -104,7 +109,19 @@ A resposta traz a lista em `content` e os dados da paginação em `pageable`, `t
 { "tipo": "Aluno", "nome": "Maria Souza", "cpf": "12345678909", "dataNascimento": "21/05/2010", "matricula": "2026-001", "instrumentoId": 1, "monitorId": 3 }
 
 // /partituras/save
-{ "nome": "Dois Corações", "compositor": "Pedro Salgado", "estilo": "Dobrado", "instrumentoIds": [1, 2] }
+{ "nome": "Dois Corações", "compositor": "Pedro Salgado", "anoPublicacao": 1952, "estilo": "Dobrado", "tipo": "MUSICA_UNICA" }
+
+// /partesinstrumentais/save
+{ "partituraId": 5, "voz": "Clarinete 1", "naipe": "Clarinetes" }
+
+// /apresentacoes/save
+{ "data": "2026-12-24", "horario": "19:30", "local": "Praça da Matriz", "musicoIds": [4, 7], "partituraIds": [5, 6] }
+
+// /materiais/save
+{ "tipo": "Palheta", "marca": "Vandoren", "tipoPalheta": "simples", "numeracao": "2.5", "instrumentoIndicado": "Clarinete", "quantidadeEstoque": 20 }
+
+// /entregasmaterial/save
+{ "musicoId": 4, "materialId": 9, "quantidade": 2 }
 
 // /fardas/save
 { "nome": "Farda de gala", "tipoFarda": "MASCULINA", "pecaIds": [2, 3] }
@@ -126,6 +143,23 @@ A classe `client.SpringClient` é um cliente da própria API, feito com o `WebCl
 
 O `block()` espera a resposta, deixando a chamada síncrona. Para testar, suba a aplicação e depois execute o `main` do `SpringClient`: as respostas aparecem no log.
 
+## Upload e download de PDF
+
+As partituras guardam a grade do maestro, e cada parte instrumental guarda o PDF da sua voz. Os arquivos ficam numa pasta do servidor (`arquivos.diretorio` no `application.properties`, padrão `arquivos/`), e o banco guarda só o nome do arquivo.
+
+| Ação | Rota | Como enviar |
+|---|---|---|
+| Enviar a grade | `POST /partituras/uploadgrade/{id}` | `form-data`, campo `arquivo` com o PDF |
+| Abrir a grade | `GET /partituras/downloadgrade/{id}` | — |
+| Enviar o PDF de uma parte | `POST /partesinstrumentais/uploadarquivo/{id}` | `form-data`, campo `arquivo` com o PDF |
+| Abrir o PDF de uma parte | `GET /partesinstrumentais/downloadarquivo/{id}` | — |
+
+- O arquivo precisa ser PDF de verdade: o `ArquivoService` confere os primeiros bytes (`%PDF-`). Outro tipo devolve `400`.
+- O limite é 20 MB por arquivo (`spring.servlet.multipart.max-file-size`).
+- Enviar de novo substitui o arquivo anterior. Os nomes são fixos: `partitura-{id}-grade.pdf` e `parte-{id}.pdf`.
+- O `PUT` de partitura ou de parte mantém o PDF já enviado. Excluir a partitura apaga as partes e todos os PDFs dela.
+- Para obras que hoje estão num único PDF, envie o mesmo arquivo em cada parte e preencha `paginaInicial` e `paginaFinal`.
+
 ## Validação de campos
 
 Os `RequestDto`s têm anotações do Bean Validation (`jakarta.validation`, dependência `spring-boot-starter-validation`), e os controllers recebem o corpo com `@Valid @RequestBody`. Assim, a validação acontece antes de o Service ser chamado. Os `PutRequestDto`s herdam as regras do `PostRequestDto` e exigem o `id`.
@@ -135,7 +169,11 @@ Os `RequestDto`s têm anotações do Bean Validation (`jakarta.validation`, depe
 | `InstrumentoPostRequestDto` | `tipo` e `nome` obrigatórios; `qtdPistoes` ≥ 0 |
 | `PessoaPostRequestDto` | `tipo` e `nome` obrigatórios; `cpf` com 11 dígitos (com ou sem pontuação); `bolsa` e `salario` ≥ 0 |
 | `EstantePostRequestDto` | `modelo` obrigatório |
-| `PartituraPostRequestDto` | `nome` obrigatório |
+| `PartituraPostRequestDto` | `nome` obrigatório; `anoPublicacao` entre 1000 e 2100 |
+| `ParteInstrumentalPostRequestDto` | `partituraId` e `voz` obrigatórios; páginas maiores que zero |
+| `ApresentacaoPostRequestDto` | `data` e `local` obrigatórios |
+| `MaterialPostRequestDto` | `tipo` obrigatório; `quantidadeEstoque` ≥ 0; `volumeMl` > 0 |
+| `EntregaMaterialPostRequestDto` | `musicoId`, `materialId` e `quantidade` (> 0) obrigatórios; `dataEntrega` não pode estar no futuro |
 | `PecaFardamentoPostRequestDto` | `tipoPeca` e `tamanho` obrigatórios; `quantidadeEstoque` ≥ 0 |
 | `FardaPostRequestDto` | `nome` obrigatório |
 | `EntregaFardaPostRequestDto` | `musicoId` obrigatório; `dataEntrega` não pode estar no futuro |
@@ -181,4 +219,4 @@ Todas as camadas usam **injeção pelo construtor** com `@RequiredArgsConstructo
 
 Os métodos que escrevem no banco usam `@Transactional`. O `GenericServiceImpl` é `@Transactional(readOnly = true)` por padrão, e `save`, `update` e `delete` sobrescrevem com `@Transactional`. Os métodos próprios de escrita dos Services (por exemplo `save`/`update` com IDs de relacionamento em `PessoaService`, `PartituraService`, `FardaService` e `EntregaFardaService`, e o `delete` de `InstrumentoService`) também são `@Transactional`. Se uma verificação falhar no meio do método (relacionamento inexistente, regra de negócio), a transação inteira é desfeita e nada fica salvo pela metade. As exceções do projeto estendem `RuntimeException`, então o rollback é automático.
 
-Coleções `LAZY` (ex.: `Farda.pecas`, `Partitura.instrumentos`, `EntregaFarda.pecasEntregues`) são lidas pelo `ObjectMapperUtil` no controller, ao montar o DTO de resposta. Isso funciona porque o Spring mantém a sessão do Hibernate aberta durante a requisição (`spring.jpa.open-in-view`, ligado por padrão). Se essa opção for desligada, as conversões precisam ir para dentro dos Services. `Aluno.monitor` passou a ser carregado junto com o aluno (EAGER) para o mapeamento ler os dados do monitor.
+Coleções `LAZY` (ex.: `Farda.pecas`, `Partitura.partes`, `Apresentacao.repertorio`, `EntregaFarda.pecasEntregues`) são lidas pelo `ObjectMapperUtil` no controller, ao montar o DTO de resposta. Isso funciona porque o Spring mantém a sessão do Hibernate aberta durante a requisição (`spring.jpa.open-in-view`, ligado por padrão). Se essa opção for desligada, as conversões precisam ir para dentro dos Services. `Aluno.monitor` passou a ser carregado junto com o aluno (EAGER) para o mapeamento ler os dados do monitor.
