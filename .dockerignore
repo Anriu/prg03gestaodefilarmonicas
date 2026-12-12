@@ -1,0 +1,9 @@
+target/
+.git/
+.idea/
+arquivos/
+postman/
+.postman/
+testes no postman/
+docs/
+*.iml

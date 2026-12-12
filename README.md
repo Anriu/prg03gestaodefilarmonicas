@@ -88,6 +88,7 @@ Entidades, enums e relacionamentos do pacote `br.com.ifba`. Detalhes de cada tab
 - [docs/ENDPOINTS.md](docs/ENDPOINTS.md) — referência de cada rota, campos aceitos, exemplos e erros
 - [docs/GUIA_DE_TESTES.md](docs/GUIA_DE_TESTES.md) — como rodar o projeto e roteiro de testes no Postman e no SpringClient
 - [docs/HISTORICO_DAS_ATIVIDADES.md](docs/HISTORICO_DAS_ATIVIDADES.md) — o que cada atividade da disciplina acrescentou
+- [docs/DEPLOY.md](docs/DEPLOY.md) — hospedagem do back-end no Render e variáveis de ambiente
 
 ## Autor
 

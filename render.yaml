@@ -1,0 +1,15 @@
+# Configuração do serviço no Render (Blueprint).
+# Em render.com: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: gestao-filarmonicas-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /teoria/listarlicoes
+    envVars:
+      - key: JWT_SEGREDO
+        generateValue: true
+      - key: APP_ADMIN_SENHA
+        sync: false
+      - key: CORS_ORIGENS
+        value: https://portal-da-filarmonica.vercel.app,http://localhost:3000,http://localhost:5173
