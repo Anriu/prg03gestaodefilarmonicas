@@ -56,6 +56,12 @@ br.com.ifba
 └── fardamento/               peças, fardas e entregas
 ```
 
+## Diagrama de classes
+
+![Diagrama de classes](docs/diagrama-de-classes.png)
+
+Entidades, enums e relacionamentos do pacote `br.com.ifba`. Detalhes de cada tabela em [docs/DOMINIO_E_DADOS.md](docs/DOMINIO_E_DADOS.md).
+
 ## Módulos
 
 | Módulo | Entidades com repository + service + controller |
@@ -72,6 +78,7 @@ br.com.ifba
 
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md) — camadas, classes genéricas e operações de cada módulo
 - [docs/DOMINIO_E_DADOS.md](docs/DOMINIO_E_DADOS.md) — entidades, tabelas e regras de negócio
+- [docs/diagrama-de-classes.png](docs/diagrama-de-classes.png) — diagrama de classes
 - [docs/ENDPOINTS.md](docs/ENDPOINTS.md) — referência de cada rota, campos aceitos, exemplos e erros
 - [docs/GUIA_DE_TESTES.md](docs/GUIA_DE_TESTES.md) — como rodar o projeto e roteiro de testes no Postman e no SpringClient
 - [docs/HISTORICO_DAS_ATIVIDADES.md](docs/HISTORICO_DAS_ATIVIDADES.md) — o que cada atividade da disciplina acrescentou

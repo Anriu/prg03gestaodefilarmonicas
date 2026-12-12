@@ -2,6 +2,8 @@
 
 Banco **PostgreSQL** (Supabase). As tabelas são criadas e atualizadas pelo Hibernate (`ddl-auto=update`). Todas as entidades herdam `PersistenceEntity` (`id` gerado por sequência).
 
+![Diagrama de classes](diagrama-de-classes.png)
+
 ## Pessoas — herança `JOINED`
 
 ```
