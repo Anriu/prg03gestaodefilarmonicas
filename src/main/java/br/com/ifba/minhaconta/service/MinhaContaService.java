@@ -1,0 +1,151 @@
+package br.com.ifba.minhaconta.service;
+
+import br.com.ifba.acessorio.entity.EntregaMaterial;
+import br.com.ifba.acessorio.repository.EntregaMaterialRepository;
+import br.com.ifba.apresentacao.entity.Apresentacao;
+import br.com.ifba.apresentacao.repository.ApresentacaoRepository;
+import br.com.ifba.fardamento.entity.EntregaFarda;
+import br.com.ifba.fardamento.repository.EntregaFardaRepository;
+import br.com.ifba.infrastructure.arquivo.ArquivoIService;
+import br.com.ifba.infrastructure.exception.ForbiddenException;
+import br.com.ifba.infrastructure.exception.NotFoundException;
+import br.com.ifba.material.entity.ParteInstrumental;
+import br.com.ifba.material.repository.ParteInstrumentalRepository;
+import br.com.ifba.pessoa.entity.Aluno;
+import br.com.ifba.pessoa.entity.MusicoBanda;
+import br.com.ifba.pessoa.entity.Pessoa;
+import br.com.ifba.pessoa.repository.PessoaRepository;
+import br.com.ifba.usuario.dto.SenhaPutRequestDto;
+import br.com.ifba.usuario.entity.Perfil;
+import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.service.UsuarioIService;
+import java.time.LocalDate;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Implementa as consultas do próprio usuário logado, filtrando os dados pelo perfil.
+ *
+ * @author anriu
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class MinhaContaService implements MinhaContaIService {
+
+    /** Dá o usuário logado e troca a senha. */
+    private final UsuarioIService usuarioService;
+    /** Partes instrumentais. */
+    private final ParteInstrumentalRepository parteRepository;
+    /** Apresentações. */
+    private final ApresentacaoRepository apresentacaoRepository;
+    /** Entregas de material. */
+    private final EntregaMaterialRepository entregaMaterialRepository;
+    /** Entregas de farda. */
+    private final EntregaFardaRepository entregaFardaRepository;
+    /** Alunos do monitor. */
+    private final PessoaRepository pessoaRepository;
+    /** Lê os PDFs das partes. */
+    private final ArquivoIService arquivoService;
+
+    @Override
+    public Usuario minhaConta() {
+        return usuarioService.buscarLogado();
+    }
+
+    @Override
+    public Pessoa meuPerfil() {
+        Pessoa pessoa = minhaConta().getPessoa();
+        if (pessoa == null) {
+            throw new NotFoundException("Seu usuário não está ligado a uma pessoa.");
+        }
+        return pessoa;
+    }
+
+    @Override
+    @Transactional
+    public void alterarSenha(SenhaPutRequestDto dados) {
+        usuarioService.alterarSenha(dados);
+    }
+
+    @Override
+    public List<ParteInstrumental> minhasPartes() {
+        Usuario usuario = minhaConta();
+        return switch (usuario.getPerfil()) {
+            case ADMIN, MAESTRO -> parteRepository.findAll();
+            case MONITOR, MUSICO -> {
+                String naipe = naipeDe(usuario);
+                yield naipe == null ? List.of() : parteRepository.findByNaipeIgnoreCase(naipe);
+            }
+            case ALUNO -> parteRepository.findByLiberadaParaAlunosTrue();
+        };
+    }
+
+    @Override
+    public Resource baixarMinhaParte(Long parteId) {
+        ParteInstrumental parte = parteRepository.findById(parteId)
+                .orElseThrow(() -> new NotFoundException("Parte instrumental com ID " + parteId + " não encontrado(a)."));
+        if (!podeVer(minhaConta(), parte)) {
+            throw new ForbiddenException("Esta parte não está entre as suas.");
+        }
+        return arquivoService.carregar(parte.getArquivo());
+    }
+
+    @Override
+    public List<Apresentacao> minhasApresentacoes() {
+        Usuario usuario = minhaConta();
+        if (usuario.getPerfil() == Perfil.MUSICO || usuario.getPerfil() == Perfil.MONITOR) {
+            return apresentacaoRepository.findByMusicosIdOrderByDataAscHorarioAsc(usuario.getPessoa().getId());
+        }
+        return apresentacaoRepository.findByDataGreaterThanEqualOrderByDataAscHorarioAsc(LocalDate.now());
+    }
+
+    @Override
+    public List<EntregaMaterial> minhasEntregasMaterial() {
+        Usuario usuario = minhaConta();
+        return usuario.getPessoa() == null ? List.of()
+                : entregaMaterialRepository.findByMusicoId(usuario.getPessoa().getId());
+    }
+
+    @Override
+    public List<EntregaFarda> minhasEntregasFarda() {
+        Usuario usuario = minhaConta();
+        return usuario.getPessoa() == null ? List.of()
+                : entregaFardaRepository.findByMusicoId(usuario.getPessoa().getId());
+    }
+
+    @Override
+    public List<Aluno> meusAlunos() {
+        Usuario usuario = minhaConta();
+        if (usuario.getPerfil() != Perfil.MONITOR) {
+            throw new ForbiddenException("Só o monitor tem alunos vinculados.");
+        }
+        return pessoaRepository.findAlunosDoMonitor(usuario.getPessoa().getId());
+    }
+
+    /**
+     * Confere se o usuário pode abrir a parte, com a mesma regra de {@link #minhasPartes()}.
+     */
+    private boolean podeVer(Usuario usuario, ParteInstrumental parte) {
+        return switch (usuario.getPerfil()) {
+            case ADMIN, MAESTRO -> true;
+            case MONITOR, MUSICO -> {
+                String naipe = naipeDe(usuario);
+                yield naipe != null && naipe.equalsIgnoreCase(parte.getNaipe());
+            }
+            case ALUNO -> Boolean.TRUE.equals(parte.getLiberadaParaAlunos());
+        };
+    }
+
+    /**
+     * @return o naipe do músico ou monitor logado; {@code null} se não tiver.
+     */
+    private String naipeDe(Usuario usuario) {
+        Object pessoa = Hibernate.unproxy(usuario.getPessoa());
+        return pessoa instanceof MusicoBanda musico ? musico.getNaipe() : null;
+    }
+}

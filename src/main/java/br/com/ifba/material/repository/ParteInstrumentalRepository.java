@@ -25,4 +25,9 @@ public interface ParteInstrumentalRepository extends JpaRepository<ParteInstrume
      * @return partes destinadas ao naipe, de todas as partituras.
      */
     List<ParteInstrumental> findByNaipeIgnoreCase(String naipe);
+
+    /**
+     * @return partes liberadas para os alunos estudarem.
+     */
+    List<ParteInstrumental> findByLiberadaParaAlunosTrue();
 }

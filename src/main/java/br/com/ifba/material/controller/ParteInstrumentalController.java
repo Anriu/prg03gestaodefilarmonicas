@@ -94,6 +94,21 @@ public class ParteInstrumentalController {
     }
 
     /**
+     * Libera ou bloqueia a parte para os alunos estudarem (monitor, maestro ou administração).
+     * Rota: PUT http://localhost:8080/partesinstrumentais/liberar/{id}?liberada=true
+     * @param id       identificador informado na URL.
+     * @param liberada {@code true} para liberar, {@code false} para bloquear.
+     * @return o {@link ParteInstrumentalGetResponseDto} atualizado com status 200 (OK).
+     */
+    @PutMapping(path = "/liberar/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> liberarParaAlunos(@PathVariable("id") Long id, @RequestParam("liberada") boolean liberada) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.map(
+                        this.parteInstrumentalService.liberarParaAlunos(id, liberada),
+                        ParteInstrumentalGetResponseDto.class));
+    }
+
+    /**
      * Envia o PDF da parte. Substitui o arquivo anterior, se houver.
      * Rota: POST http://localhost:8080/partesinstrumentais/uploadarquivo/{id} (form-data, campo "arquivo")
      * @param id      identificador informado na URL.

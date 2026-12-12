@@ -11,6 +11,7 @@ As telas Swing foram removidas: o projeto agora é uma **API REST**, com as cama
 | Linguagem | **Java 25 LTS** |
 | Framework | Spring Boot 4.0.x (Spring Data JPA) |
 | Banco | PostgreSQL (Supabase) |
+| Segurança | Spring Security + JWT (login e permissões por perfil) |
 | Produtividade | Lombok · ModelMapper (conversão entidade ↔ DTO) · Bean Validation (validação dos DTOs) |
 | Integração | WebClient (Spring WebFlux) no `SpringClient`, cliente da própria API |
 | Build | Maven (wrapper `mvnw` incluso) |
@@ -27,6 +28,9 @@ Com `ddl-auto=update`, o Hibernate cria e atualiza as tabelas automaticamente ao
 
 ## Executando
 
+A API exige login. Na primeira execução é criado o administrador `admin@f25.com` / `admin123` (troque a senha depois). Veja como usar o token em [docs/ENDPOINTS.md](docs/ENDPOINTS.md#login).
+
+
 ```bash
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ./mvnw test                   # verifica se o contexto Spring sobe
@@ -41,12 +45,14 @@ Ou pelo IntelliJ IDEA: botão ▶ na classe principal `br.com.ifba.Application`.
 br.com.ifba
 ├── Application.java          inicializa o Spring Boot
 ├── client/                   SpringClient: consome a própria API com WebClient
-├── infrastructure/           entidade base, GenericService, ObjectMapperUtil, exceções e armazenamento de PDFs
+├── infrastructure/           entidade base, GenericService, ObjectMapperUtil, exceções, armazenamento de PDFs e segurança (JWT)
 ├── instrumento/              entity · repository · service · dto · controller
 ├── pessoa/                   entity · repository · service · dto · controller
 ├── material/                 partituras, partes instrumentais (PDF) e estantes
 ├── apresentacao/             apresentações (músicos escalados e repertório)
 ├── acessorio/                materiais avulsos e entregas de material
+├── usuario/                  usuários, perfis e login
+├── minhaconta/               dados do próprio usuário logado
 └── fardamento/               peças, fardas e entregas
 ```
 
@@ -59,6 +65,7 @@ br.com.ifba
 | material | `Partitura`, `ParteInstrumental`, `Estante` |
 | apresentacao | `Apresentacao` |
 | acessorio | `Material` (palheta, óleo lubrificante, baqueta, pele, bocal), `EntregaMaterial` |
+| usuario | `Usuario` (perfis ADMIN, MAESTRO, MONITOR, MUSICO, ALUNO) e login com JWT |
 | fardamento | `PecaFardamento`, `Farda`, `EntregaFarda` |
 
 ## Documentação

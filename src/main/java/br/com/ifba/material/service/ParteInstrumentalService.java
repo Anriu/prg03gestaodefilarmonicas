@@ -57,13 +57,19 @@ public class ParteInstrumentalService extends GenericServiceImpl<ParteInstrument
         return save(parte);
     }
 
-    /** Resolve a partitura pelo ID, valida as páginas e atualiza a parte, mantendo o PDF já enviado. */
+    /**
+     * Resolve a partitura pelo ID, valida as páginas e atualiza a parte. O PDF já enviado e a
+     * liberação para os alunos não vêm no PUT, então são copiados do registro salvo.
+     */
     @Override
     @Transactional
     public ParteInstrumental update(ParteInstrumental parte, Long partituraId) {
         vincular(parte, partituraId);
         if (parte.getId() != null) {
-            parteRepository.findById(parte.getId()).ifPresent(atual -> parte.setArquivo(atual.getArquivo()));
+            parteRepository.findById(parte.getId()).ifPresent(atual -> {
+                parte.setArquivo(atual.getArquivo());
+                parte.setLiberadaParaAlunos(atual.getLiberadaParaAlunos());
+            });
         }
         return update(parte);
     }
@@ -76,6 +82,15 @@ public class ParteInstrumentalService extends GenericServiceImpl<ParteInstrument
         super.delete(parte);
         parteRepository.flush();
         arquivoService.excluir(arquivo);
+    }
+
+    /** Marca a parte como liberada (ou não) para os alunos. */
+    @Override
+    @Transactional
+    public ParteInstrumental liberarParaAlunos(Long id, boolean liberada) {
+        ParteInstrumental parte = findById(id);
+        parte.setLiberadaParaAlunos(liberada);
+        return parte;
     }
 
     /** Salva o PDF como {@code parte-{id}.pdf} e grava o nome na parte. */

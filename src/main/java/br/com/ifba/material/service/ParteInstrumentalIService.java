@@ -50,6 +50,16 @@ public interface ParteInstrumentalIService extends GenericService<ParteInstrumen
     ParteInstrumental update(ParteInstrumental parte, Long partituraId);
 
     /**
+     * Libera ou bloqueia a parte para os alunos estudarem.
+     *
+     * @param id       ID da parte.
+     * @param liberada {@code true} para liberar, {@code false} para bloquear.
+     * @return parte atualizada.
+     * @throws NotFoundException se a parte não existir.
+     */
+    ParteInstrumental liberarParaAlunos(Long id, boolean liberada);
+
+    /**
      * Envia (ou substitui) o PDF da parte.
      *
      * @param id      ID da parte.

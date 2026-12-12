@@ -1,8 +1,13 @@
 package br.com.ifba.pessoa.repository;
 
+import br.com.ifba.pessoa.entity.Aluno;
 import br.com.ifba.pessoa.entity.Pessoa;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 /**
  * Repository responsável pelas operações de CRUD de Pessoa.
@@ -11,5 +16,11 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
-    // Usa apenas os métodos herdados do JpaRepository.
+
+    /**
+     * @param monitorId ID do monitor.
+     * @return alunos acompanhados pelo monitor, em ordem de nome.
+     */
+    @Query("select a from Aluno a where a.monitor.id = :monitorId order by a.nome")
+    List<Aluno> findAlunosDoMonitor(@Param("monitorId") Long monitorId);
 }

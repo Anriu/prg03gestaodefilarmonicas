@@ -20,4 +20,10 @@ public interface ApresentacaoRepository extends JpaRepository<Apresentacao, Long
      * @return apresentações a partir da data informada, da mais próxima para a mais distante.
      */
     List<Apresentacao> findByDataGreaterThanEqualOrderByDataAscHorarioAsc(LocalDate data);
+
+    /**
+     * @param musicoId ID do músico.
+     * @return apresentações em que o músico foi escalado, por data.
+     */
+    List<Apresentacao> findByMusicosIdOrderByDataAscHorarioAsc(Long musicoId);
 }

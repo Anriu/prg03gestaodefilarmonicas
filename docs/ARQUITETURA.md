@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Aplicação em camadas com Spring Boot, organizada **por funcionalidade** (`instrumento`, `pessoa`, `material`, `apresentacao`, `acessorio`, `fardamento`). Cada pacote repete as mesmas camadas:
+Aplicação em camadas com Spring Boot, organizada **por funcionalidade** (`instrumento`, `pessoa`, `material`, `apresentacao`, `acessorio`, `fardamento`, `usuario`, `minhaconta`). Cada pacote repete as mesmas camadas:
 
 ```
 Controller (@RestController)                 → recebe/devolve DTOs e converte com o ObjectMapperUtil
@@ -37,8 +37,13 @@ As telas Swing foram removidas. O sistema agora é uma **API REST**: qualquer cl
 | `service.GenericService<T>` / `GenericServiceImpl<T>` | CRUD padrão (`save`, `update`, `delete`, `findAll` paginado, `findById`). `findById` e `update` lançam `NotFoundException` para ID inexistente. Também oferece `buscarRelacionado` e `buscarRelacionados`, que transformam IDs em entidades. |
 | `mapper.ObjectMapperUtil` | Conversão entidade ↔ DTO com a biblioteca **ModelMapper** (`map` e `mapAll`). |
 | `arquivo.ArquivoIService` / `ArquivoService` | Guarda os PDFs enviados numa pasta do servidor (`arquivos.diretorio`), lê e apaga. Recusa arquivos que não começam com a assinatura de PDF. |
+| `security.SecurityConfig` | Regras de acesso por rota e perfil, BCrypt e a chave dos tokens JWT; erros 401/403 no formato da API. |
+| `security.TokenIService` / `TokenService` | Gera o token JWT do login (login, perfil e ID do usuário). |
+| `security.AdminInicial` | Cria o primeiro administrador ao subir a aplicação. |
 | `exception.BusinessException` | Regra de negócio violada → **400**. |
 | `exception.NotFoundException` | Registro inexistente → **404**. |
+| `exception.UnauthorizedException` | Login inválido ou usuário não logado → **401**. |
+| `exception.ForbiddenException` | Registro que não é do usuário logado → **403**. |
 | `exception.ErrorResponse` | Corpo JSON padrão dos erros (`timestamp`, `status`, `message` e, em erros de validação, `errors`). |
 | `exception.ApiExceptionHandler` | `@RestControllerAdvice` que captura as exceções e monta a resposta de erro. |
 
@@ -76,10 +81,11 @@ Todos os controllers seguem o mesmo padrão (base `http://localhost:8080`):
 | Instrumento | `/instrumentos` | `/listardisponiveis` |
 | Pessoa | `/pessoas` | — |
 | Partitura | `/partituras` | `/findbynome?nome=`, `/findbycompositor?compositor=`, `/findbytipo?tipo=`, `/downloadgrade/{id}` |
-| Parte instrumental | `/partesinstrumentais` | `/findbypartitura?partituraId=`, `/findbynaipe?naipe=`, `/downloadarquivo/{id}` |
+| Parte instrumental | `/partesinstrumentais` | `/findbypartitura?partituraId=`, `/findbynaipe?naipe=`, `/downloadarquivo/{id}`, `PUT /liberar/{id}?liberada=` |
 | Apresentação | `/apresentacoes` | `/listarproximas` |
 | Material avulso | `/materiais` | `/findbytipo?tipo=`, `/listarestoquebaixo?limite=` |
 | Entrega de material | `/entregasmaterial` | `/findbymusico?musicoId=` |
+| Usuário | `/usuarios` | — |
 | Estante | `/estantes` | `/findbymodelo?modelo=` |
 | Peça de fardamento | `/pecasfardamento` | `/findbytipopeca?tipoPeca=`, `/findbytamanho?tamanho=` |
 | Farda | `/fardas` | `/findbytipofarda?tipoFarda=`, `/findbynome?nome=` |
@@ -142,6 +148,46 @@ A classe `client.SpringClient` é um cliente da própria API, feito com o `WebCl
 - **POST** `/save`: envia um `EstantePostRequestDto` com `.body(Mono.just(dto), EstantePostRequestDto.class)`
 
 O `block()` espera a resposta, deixando a chamada síncrona. Para testar, suba a aplicação e depois execute o `main` do `SpringClient`: as respostas aparecem no log.
+
+## Login e perfis de acesso
+
+A API usa **Spring Security** com **JWT** e não guarda sessão.
+
+1. `POST /auth/login` com `{"login": "...", "senha": "..."}` devolve um `token`.
+2. As outras requisições mandam o cabeçalho `Authorization: Bearer <token>`.
+3. O token vale 8 horas (`jwt.expiracao-horas`) e leva o perfil do usuário. Sem token: `401`. Perfil sem permissão: `403`.
+
+Na primeira execução, o `AdminInicial` cria o administrador definido em `app.admin.login` e `app.admin.senha` (padrão `admin@f25.com` / `admin123`). Troque a senha em `PUT /minhaconta/senha`.
+
+**Usuário e pessoa.** O `Usuario` (login, senha com BCrypt, perfil, ativo) fica separado da `Pessoa`. Com `pessoaId`, o perfil vem do tipo da pessoa: Maestro → `MAESTRO`, Monitor → `MONITOR`, Musico → `MUSICO`, Aluno → `ALUNO`. Sem `pessoaId`, o usuário só pode ser `ADMIN`. O sistema não deixa excluir nem rebaixar o último administrador.
+
+**Permissões** (regras em `infrastructure/security/SecurityConfig`):
+
+| Área | ADMIN | MAESTRO | MONITOR | MUSICO | ALUNO |
+|---|---|---|---|---|---|
+| Usuários (`/usuarios`) | tudo | — | — | — | — |
+| Pessoas (`/pessoas`) | tudo | consultar e editar | — (seus alunos em `/minhaconta/alunos`) | — | — |
+| Instrumentos, estantes, materiais, fardamento | tudo | consultar | consultar | — | — |
+| Partituras (`/partituras`) | tudo | tudo, inclusive a grade | consultar (sem a grade) | — | — |
+| Partes (`/partesinstrumentais`) | tudo | tudo | liberar para os alunos | — | — |
+| Apresentações (`/apresentacoes`) | tudo | tudo | consultar | — | — |
+| Entregas de material (`/entregasmaterial`) | tudo | consultar | consultar e registrar para o seu naipe | — | — |
+| Minha conta (`/minhaconta`) | sim | sim | sim | sim | sim |
+
+Pelo `/minhaconta`, cada perfil vê só o que é dele:
+
+| Rota | O que devolve |
+|---|---|
+| `GET /minhaconta/conta` | login e perfil |
+| `GET /minhaconta/perfil` | cadastro da pessoa (o aluno vê o instrumento e o monitor dele) |
+| `PUT /minhaconta/senha` | troca a própria senha (`senhaAtual`, `novaSenha`) |
+| `GET /minhaconta/partes` | músico e monitor: partes do seu naipe; aluno: partes liberadas para estudo; maestro e admin: todas |
+| `GET /minhaconta/downloadparte/{id}` | abre o PDF, só se a parte estiver na lista acima (senão `403`) |
+| `GET /minhaconta/apresentacoes` | músico e monitor: as que foram escalados; demais: as próximas |
+| `GET /minhaconta/entregasmaterial` e `/entregasfarda` | o que o músico recebeu |
+| `GET /minhaconta/alunos` | alunos do monitor logado (outros perfis: `403`) |
+
+Duas regras ficam no Service, porque dependem de quem está logado: o monitor só registra entrega de material para músicos do próprio naipe (`EntregaMaterialService`), e o download em `/minhaconta` confere se a parte é do usuário (`MinhaContaService`).
 
 ## Upload e download de PDF
 

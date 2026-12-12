@@ -85,6 +85,14 @@ Palhetas, óleos e baquetas são entregues aos músicos. Peles só entram na man
 | `Farda` | `fardas` | `nome`, `tipoFarda` (`MASCULINA`/`FEMININA`), `pecas` (N:N via `farda_pecas`) |
 | `EntregaFarda` | `entregas_farda` | `musico` (→ MusicoBanda), `dataEntrega`, `dataDevolucaoPrevista`, `pecasEntregues` (N:N via `entrega_pecas`) |
 
+## Usuários
+
+| Entidade | Tabela | Campos |
+|---|---|---|
+| `Usuario` | `usuarios` | `login` (único), `senha` (BCrypt), `perfil` (enum `Perfil`: `ADMIN`, `MAESTRO`, `MONITOR`, `MUSICO`, `ALUNO`), `ativo`, `pessoa` (→ Pessoa, 1:1, opcional) |
+
+`ParteInstrumental` ganhou `liberadaParaAlunos`: o monitor, o maestro ou a administração liberam a parte para os alunos estudarem.
+
 ## Relacionamentos
 
 ```
@@ -92,6 +100,7 @@ Aluno ──N:1──▶ Instrumento          (aluno_id não existe mais em tb_i
 Aluno ──N:1──▶ Monitor
 MusicoBanda ──1:1──▶ Farda
 ParteInstrumental ──N:1──▶ Partitura
+Usuario ──1:1──▶ Pessoa          (opcional; administrador não tem pessoa)
 Apresentacao ──N:N──▶ MusicoBanda
 Apresentacao ──N:N──▶ Partitura   (ordem de execução)
 EntregaMaterial ──N:1──▶ MusicoBanda
@@ -117,6 +126,9 @@ EntregaFarda ──N:N──▶ PecaFardamento
 | Apresentação só aceita músicos da banda (MusicoBanda ou Monitor) e guarda o repertório na ordem enviada | `ApresentacaoService.save()/update()` |
 | Material: tipo não muda no update; estoque começa em 0 | `MaterialService` |
 | Entrega de material desconta do estoque e recusa se não houver quantidade; update corrige o estoque; excluir devolve | `EntregaMaterialService` |
+| Usuário com pessoa recebe o perfil do tipo dela; sem pessoa, só ADMIN; o último ADMIN não pode ser removido | `UsuarioService` |
+| Monitor só registra entrega de material para o próprio naipe | `EntregaMaterialService.save()` |
+| Músico/monitor abre só as partes do seu naipe; aluno, só as liberadas | `MinhaContaService` |
 | Exclusão de registro ainda referenciado é recusada pelo banco (chave estrangeira) | Todos os módulos |
 
 ## Observações sobre o banco

@@ -45,4 +45,11 @@ public class ParteInstrumental extends PersistenceEntity {
     /** Página final dentro do PDF, quando o arquivo tem a obra inteira. */
     @Column(name = "pagina_final")
     private Integer paginaFinal;
+
+    /**
+     * Se os alunos podem abrir esta parte para estudar. Quem libera é o monitor, o maestro ou a administração.
+     * A coluna aceita nulo para não falhar nas partes que já existiam; nulo conta como não liberada.
+     */
+    @Column(name = "liberada_para_alunos")
+    private Boolean liberadaParaAlunos = false;
 }

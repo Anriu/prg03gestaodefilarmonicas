@@ -71,6 +71,38 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
+     * Login inválido ou usuário não autenticado → 401 (Unauthorized).
+     */
+    @ExceptionHandler(UnauthorizedException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ResponseEntity<Object> handleUnauthorizedException(
+            final UnauthorizedException unauthorizedException,
+            final WebRequest request) {
+
+        final String mensagemErro = unauthorizedException.getMessage();
+
+        logger.warn(mensagemErro);
+
+        return construirMensagemDeErro(unauthorizedException, mensagemErro, HttpStatus.UNAUTHORIZED, request);
+    }
+
+    /**
+     * Usuário sem permissão para o registro pedido → 403 (Forbidden).
+     */
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ResponseEntity<Object> handleForbiddenException(
+            final ForbiddenException forbiddenException,
+            final WebRequest request) {
+
+        final String mensagemErro = forbiddenException.getMessage();
+
+        logger.warn(mensagemErro);
+
+        return construirMensagemDeErro(forbiddenException, mensagemErro, HttpStatus.FORBIDDEN, request);
+    }
+
+    /**
      * Violação de chave estrangeira (ex.: excluir peça usada numa farda) → 409 (Conflict).
      */
     @ExceptionHandler(DataIntegrityViolationException.class)

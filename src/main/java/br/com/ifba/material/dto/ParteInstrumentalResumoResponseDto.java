@@ -30,4 +30,8 @@ public class ParteInstrumentalResumoResponseDto {
     /** Nome do arquivo PDF; {@code null} se ainda não foi enviado. */
     @JsonProperty(value = "arquivo")
     private String arquivo;
+
+    /** Se os alunos podem abrir esta parte para estudar. */
+    @JsonProperty(value = "liberadaParaAlunos")
+    private Boolean liberadaParaAlunos;
 }

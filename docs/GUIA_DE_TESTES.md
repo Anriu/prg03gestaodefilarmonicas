@@ -18,7 +18,30 @@ mvnw.cmd test
 
 O `DemoApplicationTests` só verifica se o contexto do Spring sobe. Ele usa o banco de verdade, então precisa do Supabase ativo.
 
+## Login no Postman
+
+Todas as rotas, menos o login, pedem token.
+
+1. `POST http://localhost:8080/auth/login` com `{"login":"admin@f25.com","senha":"admin123"}`.
+2. Copie o `token` da resposta.
+3. Nas outras requisições: aba **Authorization** → **Bearer Token** → cole o token. Para não repetir, configure isso na coleção ou na pasta, e as requisições de dentro herdam.
+
+| Requisição | Esperado |
+|---|---|
+| Qualquer rota sem token | `401` |
+| Login com senha errada | `401` |
+| `POST /usuarios/save` com `{"login":"musico@f25.com","senha":"senha123","pessoaId":<id de um músico>}` | `201`, com `perfil: MUSICO` |
+| Login como esse músico e `GET /instrumentos/findall` | `403` |
+| `GET /minhaconta/partes` como músico | só as partes do naipe dele |
+| `GET /minhaconta/downloadparte/{id}` de outro naipe | `403` |
+| `PUT /partesinstrumentais/liberar/{id}?liberada=true` como monitor, depois `GET /minhaconta/partes` como aluno | a parte aparece para o aluno |
+| `POST /entregasmaterial/save` como monitor para músico de outro naipe | `403` |
+| `DELETE /usuarios/delete/<id do admin>` sendo o único admin | `400` |
+
 ## Roteiro no Postman
+
+Os passos abaixo usam o token do administrador.
+
 
 Os testes abaixo seguem uma ordem, porque os cadastros dependem uns dos outros. Use os IDs que a API devolver em cada `save`.
 

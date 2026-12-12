@@ -49,6 +49,18 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
+        <!-- Spring Security: login e permissões por perfil -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- Resource Server: gera e confere os tokens JWT (Nimbus JOSE) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
         <!-- WebFlux: fornece o WebClient, cliente HTTP reativo usado para consumir APIs (client.SpringClient) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

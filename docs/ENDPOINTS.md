@@ -1,12 +1,59 @@
 # Referência dos endpoints
 
-Todos os endpoints ficam em `http://localhost:8080`. Corpos de requisição e de resposta usam JSON. Nenhum endpoint exige autenticação.
+Todos os endpoints ficam em `http://localhost:8080`. Corpos de requisição e de resposta usam JSON. Todos exigem login, menos o `POST /auth/login` (veja *Login* abaixo).
 
 Este documento detalha cada recurso. A visão geral das camadas está em [ARQUITETURA.md](ARQUITETURA.md), e as entidades e tabelas em [DOMINIO_E_DADOS.md](DOMINIO_E_DADOS.md).
 
+## Login
+
+```
+POST /auth/login
+{ "login": "admin@f25.com", "senha": "admin123" }
+```
+
+Resposta:
+
+```json
+{ "token": "eyJhbGciOiJIUzI1NiJ9...", "tipo": "Bearer", "expiraEm": "2026-12-12T18:00:00Z", "usuarioId": 1, "perfil": "ADMIN", "pessoaId": null }
+```
+
+Nas outras requisições, mande o cabeçalho `Authorization: Bearer <token>`. No Postman: aba **Authorization** → tipo **Bearer Token** → cole o token.
+
+| Situação | Resposta |
+|---|---|
+| Login ou senha errados, ou usuário inativo | `401` |
+| Requisição sem token ou com token vencido | `401` |
+| Perfil sem permissão para a rota | `403` |
+
+### Quem acessa o quê
+
+| Área | ADMIN | MAESTRO | MONITOR | MUSICO | ALUNO |
+|---|---|---|---|---|---|
+| Usuários (`/usuarios`) | tudo | — | — | — | — |
+| Pessoas (`/pessoas`) | tudo | consultar e editar | — (seus alunos em `/minhaconta/alunos`) | — | — |
+| Instrumentos, estantes, materiais, fardamento | tudo | consultar | consultar | — | — |
+| Partituras (`/partituras`) | tudo | tudo, inclusive a grade | consultar (sem a grade) | — | — |
+| Partes (`/partesinstrumentais`) | tudo | tudo | liberar para os alunos | — | — |
+| Apresentações (`/apresentacoes`) | tudo | tudo | consultar | — | — |
+| Entregas de material (`/entregasmaterial`) | tudo | consultar | consultar e registrar para o seu naipe | — | — |
+| Minha conta (`/minhaconta`) | sim | sim | sim | sim | sim |
+
+Pelo `/minhaconta`, cada perfil vê só o que é dele:
+
+| Rota | O que devolve |
+|---|---|
+| `GET /minhaconta/conta` | login e perfil |
+| `GET /minhaconta/perfil` | cadastro da pessoa (o aluno vê o instrumento e o monitor dele) |
+| `PUT /minhaconta/senha` | troca a própria senha (`senhaAtual`, `novaSenha`) |
+| `GET /minhaconta/partes` | músico e monitor: partes do seu naipe; aluno: partes liberadas para estudo; maestro e admin: todas |
+| `GET /minhaconta/downloadparte/{id}` | abre o PDF, só se a parte estiver na lista acima (senão `403`) |
+| `GET /minhaconta/apresentacoes` | músico e monitor: as que foram escalados; demais: as próximas |
+| `GET /minhaconta/entregasmaterial` e `/entregasfarda` | o que o músico recebeu |
+| `GET /minhaconta/alunos` | alunos do monitor logado (outros perfis: `403`) |
+
 ## Padrão comum
 
-Os onze recursos seguem as mesmas rotas de CRUD:
+Os doze recursos (incluindo `/usuarios`) seguem as mesmas rotas de CRUD:
 
 | Método | Rota | Corpo | Sucesso | Erros possíveis |
 |---|---|---|---|---|
@@ -350,3 +397,33 @@ Campos que não pertencem ao tipo não aparecem na resposta. O `tipo` não pode 
 - Ao excluir, a quantidade volta ao estoque.
 
 Na resposta, `musico` e `material` vêm resumidos.
+
+---
+
+## Usuários — `/usuarios` (só ADMIN)
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `login` | texto | obrigatório, e-mail válido, único |
+| `senha` | texto | obrigatório, de 6 a 72 caracteres; guardada com BCrypt. No `PUT`, a senha enviada substitui a atual. |
+| `perfil` | texto | `ADMIN`, `MAESTRO`, `MONITOR`, `MUSICO` ou `ALUNO`. Com `pessoaId` pode ficar vazio: o perfil vem do tipo da pessoa. |
+| `pessoaId` | número | ID da pessoa; sem ele, o perfil precisa ser `ADMIN` |
+| `ativo` | booleano | se não vier, o usuário fica ativo |
+
+```json
+{ "login": "maria@f25.com", "senha": "senha123", "pessoaId": 3 }
+```
+
+A resposta traz `id`, `login`, `perfil`, `ativo` e `pessoa` resumida. A senha nunca aparece.
+
+**Regras**
+- Login repetido: `400`.
+- Perfil que não combina com o tipo da pessoa: `400` (a exceção é `ADMIN`, que pode ser dado a qualquer pessoa, como o maestro).
+- Excluir ou rebaixar o único administrador: `400`.
+- Uma pessoa só pode ter um usuário: `409`.
+
+---
+
+## Minha conta — `/minhaconta` (qualquer perfil logado)
+
+Veja a tabela de rotas na seção *Quem acessa o quê*. Para o monitor liberar uma parte para os alunos: `PUT /partesinstrumentais/liberar/{id}?liberada=true`.

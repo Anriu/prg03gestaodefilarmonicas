@@ -42,4 +42,8 @@ public class ParteInstrumentalGetResponseDto {
     /** Página final dentro do PDF. */
     @JsonProperty(value = "paginaFinal")
     private Integer paginaFinal;
+
+    /** Se os alunos podem abrir esta parte para estudar. */
+    @JsonProperty(value = "liberadaParaAlunos")
+    private Boolean liberadaParaAlunos;
 }

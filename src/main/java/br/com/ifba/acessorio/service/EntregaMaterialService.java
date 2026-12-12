@@ -5,10 +5,14 @@ import br.com.ifba.acessorio.entity.Material;
 import br.com.ifba.acessorio.repository.EntregaMaterialRepository;
 import br.com.ifba.acessorio.repository.MaterialRepository;
 import br.com.ifba.infrastructure.exception.BusinessException;
+import br.com.ifba.infrastructure.exception.ForbiddenException;
 import br.com.ifba.infrastructure.service.GenericServiceImpl;
 import br.com.ifba.pessoa.entity.MusicoBanda;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.pessoa.repository.PessoaRepository;
+import br.com.ifba.usuario.entity.Perfil;
+import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.service.UsuarioIService;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +37,8 @@ public class EntregaMaterialService extends GenericServiceImpl<EntregaMaterial> 
     private final PessoaRepository pessoaRepository;
     /** Usado para buscar o material pelo ID. */
     private final MaterialRepository materialRepository;
+    /** Usado para saber quem está registrando a entrega. */
+    private final UsuarioIService usuarioService;
 
     /** @return repositório usado pelo CRUD genérico. */
     @Override
@@ -46,11 +52,15 @@ public class EntregaMaterialService extends GenericServiceImpl<EntregaMaterial> 
         return entregaRepository.findByMusicoId(musicoId);
     }
 
-    /** Resolve músico e material, desconta o estoque e salva a entrega. */
+    /**
+     * Resolve músico e material, desconta o estoque e salva a entrega.
+     * Se quem registra é um monitor, o músico precisa ser do mesmo naipe que ele.
+     */
     @Override
     @Transactional
     public EntregaMaterial save(EntregaMaterial entrega, Long musicoId, Long materialId) {
         vincular(entrega, musicoId, materialId);
+        conferirNaipeDoMonitor(entrega.getMusico());
         baixarEstoque(entrega.getMaterial(), entrega.getQuantidade());
         return save(entrega);
     }
@@ -100,6 +110,24 @@ public class EntregaMaterialService extends GenericServiceImpl<EntregaMaterial> 
         entrega.setMaterial(buscarRelacionado(materialRepository, materialId, "Material"));
         if (entrega.getDataEntrega() == null) {
             entrega.setDataEntrega(LocalDate.now());
+        }
+    }
+
+    /**
+     * Monitor só entrega material aos músicos do próprio naipe.
+     *
+     * @param musico músico que vai receber.
+     * @throws ForbiddenException se o usuário logado for monitor de outro naipe.
+     */
+    private void conferirNaipeDoMonitor(MusicoBanda musico) {
+        Usuario logado = usuarioService.buscarLogado();
+        if (logado.getPerfil() != Perfil.MONITOR) {
+            return;
+        }
+        MusicoBanda monitor = (MusicoBanda) Hibernate.unproxy(logado.getPessoa());
+        if (monitor.getNaipe() == null || !monitor.getNaipe().equalsIgnoreCase(musico.getNaipe())) {
+            throw new ForbiddenException("Monitor só pode entregar material aos músicos do próprio naipe ("
+                    + monitor.getNaipe() + ").");
         }
     }
 

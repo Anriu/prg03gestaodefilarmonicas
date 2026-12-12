@@ -1,6 +1,8 @@
 package br.com.ifba.client;
 
 import br.com.ifba.material.dto.EstantePostRequestDto;
+import br.com.ifba.usuario.dto.LoginPostRequestDto;
+import br.com.ifba.usuario.dto.TokenGetResponseDto;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -19,17 +21,33 @@ import reactor.core.publisher.Mono;
 public class SpringClient {
 
     /**
-     * Faz um GET em {@code /findall} e um POST em {@code /save} na API de estantes e
-     * mostra as respostas no log. A aplicação precisa estar rodando.
+     * Faz login, depois um GET em {@code /findall} e um POST em {@code /save} na API de
+     * estantes, e mostra as respostas no log. A aplicação precisa estar rodando.
      *
      * @param args argumentos de linha de comando (não usados).
      */
     public static void main(String[] args) {
-        // Builder: monta o WebClient passo a passo, com a URL base da API que vamos consumir.
+        // A API exige login: primeiro pedimos o token com o administrador inicial
+        // (app.admin.login e app.admin.senha no application.properties).
+        WebClient auth = WebClient.builder()
+                .baseUrl("http://localhost:8080/auth/")
+                .defaultHeader(HttpHeaders.CONTENT_TYPE,
+                        MediaType.APPLICATION_JSON_VALUE)
+                .build();
+
+        TokenGetResponseDto token = auth.post()
+                .uri("/login")
+                .body(Mono.just(new LoginPostRequestDto("admin@f25.com", "admin123")), LoginPostRequestDto.class)
+                .retrieve()
+                .bodyToMono(TokenGetResponseDto.class)
+                .block();
+
+        // Builder: monta o WebClient passo a passo, com a URL base da API e o token em todas as requisições.
         WebClient webClient = WebClient.builder()
                 .baseUrl("http://localhost:8080/estantes/")
                 .defaultHeader(HttpHeaders.CONTENT_TYPE,
                         MediaType.APPLICATION_JSON_VALUE)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token.getToken())
                 .build();
 
         // Requisição síncrona GET: lista as estantes (primeira página).
