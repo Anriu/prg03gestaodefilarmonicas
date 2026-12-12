@@ -51,6 +51,21 @@ public class Usuario extends PersistenceEntity {
     private Integer versaoToken = 0;
 
     /**
+     * Hash (SHA-256) do código de recuperação de senha enviado por e-mail.
+     * O código em si nunca fica no banco; vale uma vez só.
+     */
+    @Column(name = "recuperacao_hash", length = 64)
+    private String recuperacaoHash;
+
+    /** Até quando o código de recuperação vale. */
+    @Column(name = "recuperacao_expira")
+    private java.time.LocalDateTime recuperacaoExpira;
+
+    /** Quando o último código foi pedido (evita mandar vários e-mails seguidos). */
+    @Column(name = "recuperacao_pedida")
+    private java.time.LocalDateTime recuperacaoPedida;
+
+    /**
      * @return a versão atual dos tokens, tratando o nulo dos registros antigos como 0.
      */
     public int versaoAtualDoToken() {
@@ -60,5 +75,11 @@ public class Usuario extends PersistenceEntity {
     /** Faz todos os tokens já emitidos para este usuário deixarem de valer. */
     public void invalidarTokens() {
         versaoToken = versaoAtualDoToken() + 1;
+    }
+
+    /** Apaga o código de recuperação (depois de usado ou vencido). */
+    public void limparRecuperacao() {
+        recuperacaoHash = null;
+        recuperacaoExpira = null;
     }
 }

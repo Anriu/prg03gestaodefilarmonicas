@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * DTO de entrada para atualizar um usuário (PUT).
- * Estende o {@link UsuarioPostRequestDto} e acrescenta o {@code id}. A senha enviada substitui a atual.
+ * Estende o {@link UsuarioPostRequestDto} e acrescenta o {@code id}. A senha enviada substitui a atual; vazia, a atual é mantida.
  *
  * @author anriu
  */

@@ -38,4 +38,16 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      * @return quantos usuários têm o perfil.
      */
     long countByPerfil(Perfil perfil);
+
+    /**
+     * @param recuperacaoHash hash do código de recuperação.
+     * @return o usuário dono do código, se existir.
+     */
+    Optional<Usuario> findByRecuperacaoHash(String recuperacaoHash);
+
+    /**
+     * @param pessoaId ID da pessoa.
+     * @return {@code true} se a pessoa já tiver login.
+     */
+    boolean existsByPessoaId(Long pessoaId);
 }

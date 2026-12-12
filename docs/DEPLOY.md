@@ -16,6 +16,7 @@ O back-end roda no [Render](https://render.com) no plano grátis, usando o `Dock
 |---|---|---|
 | `PORT` | Porta do servidor | O Render preenche sozinho |
 | `DB_URL`, `DB_USUARIO`, `DB_SENHA` | Conexão com o Supabase | Você define no painel (os mesmos valores do seu `.env`) |
+| `BREVO_API_KEY`, `EMAIL_REMETENTE` | Envio do e-mail de recuperação de senha (Brevo) | Você define no painel. Vazias, o sistema só registra um aviso no log |
 | `JWT_SEGREDO` | Chave que assina os tokens | Gerada pelo Render (`generateValue`) |
 | `APP_ADMIN_SENHA` | Senha do primeiro administrador, usada só se o banco ainda não tiver nenhum ADMIN | Você define no painel |
 | `CORS_ORIGENS` | Endereços que podem chamar a API pelo navegador | Vercel e localhost |

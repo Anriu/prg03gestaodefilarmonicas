@@ -558,3 +558,26 @@ Cadastro (com gabarito), feito pela equipe:
 | `/questoes` | `findall`, `findbylicao/{licaoId}`, `findbyid`, `save`, `update`, `delete` | `licaoId`, `ordem`, `enunciado`, `alternativas` (2 a 6), `respostaCorreta` (posição, começa em 0), `explicacao` |
 
 Lição em posição já ocupada: `400`. Resposta correta fora das alternativas: `400`. Lição com questões ou tentativas não pode ser excluída: `409`.
+
+
+## Cadastro pelo site e recuperação de senha
+
+Rotas públicas (não pedem token):
+
+| Método | Rota | Corpo | O que faz |
+|---|---|---|---|
+| POST | `/auth/cadastro` | `{ "nome", "login", "senha" }` | Cria um pedido de conta. A pessoa só entra depois da aprovação. |
+| POST | `/auth/esqueciasenha` | `{ "login" }` | Manda por e-mail um link para criar senha nova (vale 30 min, uso único). A resposta é sempre a mesma, exista a conta ou não. |
+| POST | `/auth/redefinirsenha` | `{ "token", "novaSenha" }` | Troca a senha com o código do link e derruba as sessões abertas. |
+
+Pedidos de cadastro (ADMIN e MAESTRO):
+
+| Método | Rota | O que faz |
+|---|---|---|
+| GET | `/pedidoscadastro/findall` | Lista os pedidos aguardando. |
+| PUT | `/pedidoscadastro/aprovar/{id}` | Corpo `{ "pessoaId" }`. Cria o usuário ligado à pessoa (perfil vem do tipo dela) e apaga o pedido. |
+| DELETE | `/pedidoscadastro/delete/{id}` | Recusa o pedido. |
+
+Quem tenta entrar com um pedido ainda não aprovado recebe 403 com a mensagem "Sua conta ainda está aguardando aprovação da coordenação."
+
+Em `PUT /usuarios/update`, a senha é opcional: sem ela, a senha atual é mantida.

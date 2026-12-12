@@ -68,4 +68,21 @@ public interface UsuarioIService extends GenericService<Usuario> {
      * @return {@code true} se o administrador foi criado agora.
      */
     boolean criarAdminInicial(String login, String senha);
+
+    /**
+     * Gera um código de recuperação e manda o link por e-mail, se o login existir e estiver ativo.
+     * Não diz se o e-mail existe, para ninguém descobrir quais contas há no sistema.
+     *
+     * @param login e-mail da conta.
+     */
+    void solicitarRecuperacao(String login);
+
+    /**
+     * Troca a senha usando o código recebido por e-mail e derruba as sessões abertas.
+     *
+     * @param token código do link.
+     * @param novaSenha senha nova.
+     * @throws br.com.ifba.infrastructure.exception.BusinessException se o código for inválido ou estiver vencido.
+     */
+    void redefinirSenha(String token, String novaSenha);
 }

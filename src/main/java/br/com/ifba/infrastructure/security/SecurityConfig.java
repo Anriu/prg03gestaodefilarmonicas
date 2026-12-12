@@ -74,7 +74,7 @@ public class SecurityConfig {
             .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(rotas -> rotas
                 // Login e página de erro do Spring: abertos
-                .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/cadastro", "/auth/esqueciasenha", "/auth/redefinirsenha").permitAll()
                 .requestMatchers("/error").permitAll()
                 // Dados do próprio usuário: qualquer perfil logado
                 .requestMatchers("/minhaconta/**").authenticated()
@@ -99,6 +99,7 @@ public class SecurityConfig {
                 .requestMatchers("/opinioes/**").hasAnyRole("ADMIN", "MAESTRO", "MONITOR")
                 // Usuários: só administração
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/pedidoscadastro/**").hasAnyRole("ADMIN", "MAESTRO")
                 // Pessoas: maestro consulta e edita; cadastro e exclusão só pela administração
                 .requestMatchers(HttpMethod.GET, "/pessoas/**").hasAnyRole("ADMIN", "MAESTRO")
                 .requestMatchers(HttpMethod.PUT, "/pessoas/update").hasAnyRole("ADMIN", "MAESTRO")

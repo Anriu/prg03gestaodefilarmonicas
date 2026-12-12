@@ -28,8 +28,10 @@ public class UsuarioPostRequestDto {
     @JsonProperty(value = "login")
     private String login;
 
-    /** Senha (guardada criptografada). */
-    @NotBlank(message = "A senha é obrigatória.")
+    /**
+     * Senha (guardada criptografada). Obrigatória no cadastro; na atualização, se vier vazia,
+     * a senha atual é mantida (a regra fica no service, porque o DTO de PUT estende este).
+     */
     @Size(min = 6, max = 72, message = "A senha deve ter entre 6 e 72 caracteres.")
     @JsonProperty(value = "senha")
     private String senha;

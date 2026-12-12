@@ -19,3 +19,7 @@ services:
         sync: false
       - key: DB_SENHA
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false
