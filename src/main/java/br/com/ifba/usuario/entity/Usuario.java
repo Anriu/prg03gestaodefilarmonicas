@@ -41,4 +41,24 @@ public class Usuario extends PersistenceEntity {
     @OneToOne
     @JoinColumn(name = "pessoa_id", unique = true)
     private Pessoa pessoa;
+
+    /**
+     * Versão dos tokens do usuário. Sobe sempre que a senha, o perfil ou a situação mudam,
+     * e todo token emitido antes disso deixa de valer (ver {@code TokenAtivoValidator}).
+     * A coluna aceita nulo para não quebrar os usuários que já existiam no banco.
+     */
+    @Column(name = "versao_token")
+    private Integer versaoToken = 0;
+
+    /**
+     * @return a versão atual dos tokens, tratando o nulo dos registros antigos como 0.
+     */
+    public int versaoAtualDoToken() {
+        return versaoToken == null ? 0 : versaoToken;
+    }
+
+    /** Faz todos os tokens já emitidos para este usuário deixarem de valer. */
+    public void invalidarTokens() {
+        versaoToken = versaoAtualDoToken() + 1;
+    }
 }

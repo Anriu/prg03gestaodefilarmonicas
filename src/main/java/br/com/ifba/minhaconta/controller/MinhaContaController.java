@@ -2,12 +2,14 @@ package br.com.ifba.minhaconta.controller;
 
 import br.com.ifba.acessorio.dto.EntregaMaterialGetResponseDto;
 import br.com.ifba.apresentacao.dto.ApresentacaoGetResponseDto;
+import br.com.ifba.escola.dto.AulaGetResponseDto;
 import br.com.ifba.fardamento.dto.EntregaFardaGetResponseDto;
 import br.com.ifba.infrastructure.mapper.ObjectMapperUtil;
 import br.com.ifba.material.dto.ParteInstrumentalGetResponseDto;
 import br.com.ifba.minhaconta.service.MinhaContaIService;
 import br.com.ifba.pessoa.dto.PessoaGetResponseDto;
 import br.com.ifba.usuario.dto.SenhaPutRequestDto;
+import br.com.ifba.usuario.dto.TokenGetResponseDto;
 import br.com.ifba.usuario.dto.UsuarioGetResponseDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -58,15 +60,14 @@ public class MinhaContaController {
     }
 
     /**
-     * Troca a própria senha.
+     * Troca a própria senha. Os tokens antigos deixam de valer e a resposta traz um token novo.
      * Rota: PUT http://localhost:8080/minhaconta/senha
      * @param senhaPutRequestDto senha atual e nova senha.
-     * @return status 200 (OK), ou 400 se a senha atual estiver errada.
+     * @return o {@link TokenGetResponseDto} novo com status 200 (OK), ou 400 se a senha atual estiver errada.
      */
-    @PutMapping(path = "/senha", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(path = "/senha", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> alterarSenha(@Valid @RequestBody SenhaPutRequestDto senhaPutRequestDto) {
-        minhaContaService.alterarSenha(senhaPutRequestDto);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.status(HttpStatus.OK).body(minhaContaService.alterarSenha(senhaPutRequestDto));
     }
 
     /**
@@ -137,5 +138,16 @@ public class MinhaContaController {
     public ResponseEntity<?> alunos() {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(objectMapperUtil.mapAll(minhaContaService.meusAlunos(), PessoaGetResponseDto.class));
+    }
+
+    /**
+     * Próximas aulas: as do monitor que acompanha o aluno, ou as do próprio monitor.
+     * Rota: GET http://localhost:8080/minhaconta/aulas
+     * @return lista de {@link AulaGetResponseDto} com status 200 (OK).
+     */
+    @GetMapping(path = "/aulas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> aulas() {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.mapAll(minhaContaService.minhasAulas(), AulaGetResponseDto.class));
     }
 }

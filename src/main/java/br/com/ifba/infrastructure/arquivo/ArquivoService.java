@@ -38,6 +38,7 @@ public class ArquivoService implements ArquivoIService {
         this.diretorio = Path.of(diretorio).toAbsolutePath().normalize();
     }
 
+    /** Confere se o arquivo é PDF e grava na pasta configurada. */
     @Override
     public String salvarPdf(MultipartFile arquivo, String nomeArquivo) {
         if (arquivo == null || arquivo.isEmpty()) {
@@ -60,6 +61,7 @@ public class ArquivoService implements ArquivoIService {
         }
     }
 
+    /** Lê o PDF gravado na pasta configurada. */
     @Override
     public Resource carregar(String nomeArquivo) {
         if (nomeArquivo == null || !Files.exists(caminho(nomeArquivo))) {
@@ -68,6 +70,7 @@ public class ArquivoService implements ArquivoIService {
         return new PathResource(caminho(nomeArquivo));
     }
 
+    /** Apaga o PDF da pasta, se existir. */
     @Override
     public void excluir(String nomeArquivo) {
         if (nomeArquivo == null) {

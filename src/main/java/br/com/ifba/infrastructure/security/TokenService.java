@@ -30,16 +30,18 @@ public class TokenService implements TokenIService {
     @Value("${jwt.expiracao-horas:8}")
     private long horasDeValidade;
 
+    /** Monta os dados do token (login, perfil, ID, versão e validade) e assina com HS256. */
     @Override
     public Jwt gerarToken(Usuario usuario) {
         Instant agora = Instant.now();
         JwtClaimsSet dados = JwtClaimsSet.builder()
-                .issuer("gestao-filarmonicas")
+                .issuer(EMISSOR)
                 .subject(usuario.getLogin())
                 .issuedAt(agora)
                 .expiresAt(agora.plus(Duration.ofHours(horasDeValidade)))
                 .claim("perfil", usuario.getPerfil().name())
                 .claim("usuarioId", usuario.getId())
+                .claim("versao", usuario.versaoAtualDoToken())
                 .build();
         JwsHeader cabecalho = JwsHeader.with(MacAlgorithm.HS256).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(cabecalho, dados));

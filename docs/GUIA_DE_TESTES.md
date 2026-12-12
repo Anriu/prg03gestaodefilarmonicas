@@ -37,6 +37,8 @@ Todas as rotas, menos o login, pedem token.
 | `PUT /partesinstrumentais/liberar/{id}?liberada=true` como monitor, depois `GET /minhaconta/partes` como aluno | a parte aparece para o aluno |
 | `POST /entregasmaterial/save` como monitor para músico de outro naipe | `403` |
 | `DELETE /usuarios/delete/<id do admin>` sendo o único admin | `400` |
+| `PUT /minhaconta/senha` e depois qualquer rota com o token antigo | `401`; o token novo da resposta funciona |
+| Desativar um usuário (`PUT /usuarios/update` com `"ativo": false`) e usar o token que ele já tinha | `401` |
 
 ## Roteiro no Postman
 
@@ -121,6 +123,19 @@ Os arquivos ficam na pasta `arquivos/` do projeto, que está no `.gitignore`.
 | `PUT /entregasmaterial/update` mudando a quantidade de 3 para 5 | `200`; o estoque cai mais 2 |
 | `DELETE /entregasmaterial/delete/{id}` | `200`; a quantidade volta ao estoque |
 | `GET /materiais/listarestoquebaixo?limite=10` | materiais com 10 ou menos em estoque |
+
+### 7. Escola, opiniões e teoria
+
+| Requisição | Esperado |
+|---|---|
+| Como monitor: `POST /aulas/save` sem `monitorId` | `201`, com o monitor logado |
+| `PUT /aulas/chamada/{id}` com um aluno de outro monitor | `400` |
+| `GET /observacoes/findbyaluno/{id}` como monitor, para aluno que não acompanha | `403` |
+| Como aluno: `POST /opinioes/enviar` com `"anonima": true` e depois `GET /opinioes/findbyid/{id}` como maestro | `autor` nulo |
+| `POST /opinioes/enviar` com `AVALIACAO_REPERTORIO` sem `nota` | `400` |
+| `GET /teoria/abrirlicao/{id}` sem token | `200`, questões sem `respostaCorreta` |
+| `POST /teoria/responder/{id}` sem token | `401` |
+| Como aluno: `POST /teoria/responder/{id}` e depois `GET /teoria/meuprogresso` | nota e a melhor nota na lição |
 
 ## Testando o WebClient (`SpringClient`)
 

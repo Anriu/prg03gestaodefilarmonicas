@@ -1,6 +1,6 @@
 # Referência dos endpoints
 
-Todos os endpoints ficam em `http://localhost:8080`. Corpos de requisição e de resposta usam JSON. Todos exigem login, menos o `POST /auth/login` (veja *Login* abaixo).
+Todos os endpoints ficam em `http://localhost:8080`. Corpos de requisição e de resposta usam JSON. Todos exigem login, menos o `POST /auth/login` e a trilha pública de teoria (`GET /teoria/listarlicoes` e `GET /teoria/abrirlicao/{id}`).
 
 Este documento detalha cada recurso. A visão geral das camadas está em [ARQUITETURA.md](ARQUITETURA.md), e as entidades e tabelas em [DOMINIO_E_DADOS.md](DOMINIO_E_DADOS.md).
 
@@ -23,6 +23,7 @@ Nas outras requisições, mande o cabeçalho `Authorization: Bearer <token>`. No
 |---|---|
 | Login ou senha errados, ou usuário inativo | `401` |
 | Requisição sem token ou com token vencido | `401` |
+| Token emitido antes de o usuário trocar a senha, mudar de perfil, ser desativado ou excluído | `401` |
 | Perfil sem permissão para a rota | `403` |
 
 ### Quem acessa o quê
@@ -36,6 +37,11 @@ Nas outras requisições, mande o cabeçalho `Authorization: Bearer <token>`. No
 | Partes (`/partesinstrumentais`) | tudo | tudo | liberar para os alunos | — | — |
 | Apresentações (`/apresentacoes`) | tudo | tudo | consultar | — | — |
 | Entregas de material (`/entregasmaterial`) | tudo | consultar | consultar e registrar para o seu naipe | — | — |
+| Aulas e chamada (`/aulas`) | tudo | consultar | as próprias aulas e a chamada da sua turma | — | — |
+| Observações e diagnósticos (`/observacoes`, `/diagnosticos`) | tudo | registrar e consultar | só dos alunos que acompanha | — | — |
+| Opiniões (`/opinioes`) | ler, responder e excluir | ler e responder | ler e responder as do seu naipe | — | enviar (pode ser anônima) |
+| Lições e questões (`/licoes`, `/questoes`) | tudo | tudo | consultar | — | — |
+| Trilha de teoria (`/teoria`) | listar, abrir e ver progresso de alunos | igual ao ADMIN | progresso só dos seus alunos | listar e abrir | listar, abrir, responder e ver o próprio progresso |
 | Minha conta (`/minhaconta`) | sim | sim | sim | sim | sim |
 
 Pelo `/minhaconta`, cada perfil vê só o que é dele:
@@ -44,12 +50,13 @@ Pelo `/minhaconta`, cada perfil vê só o que é dele:
 |---|---|
 | `GET /minhaconta/conta` | login e perfil |
 | `GET /minhaconta/perfil` | cadastro da pessoa (o aluno vê o instrumento e o monitor dele) |
-| `PUT /minhaconta/senha` | troca a própria senha (`senhaAtual`, `novaSenha`) |
+| `PUT /minhaconta/senha` | troca a própria senha (`senhaAtual`, `novaSenha`); os tokens antigos deixam de valer e a resposta traz um token novo |
 | `GET /minhaconta/partes` | músico e monitor: partes do seu naipe; aluno: partes liberadas para estudo; maestro e admin: todas |
 | `GET /minhaconta/downloadparte/{id}` | abre o PDF, só se a parte estiver na lista acima (senão `403`) |
 | `GET /minhaconta/apresentacoes` | músico e monitor: as que foram escalados; demais: as próximas |
 | `GET /minhaconta/entregasmaterial` e `/entregasfarda` | o que o músico recebeu |
 | `GET /minhaconta/alunos` | alunos do monitor logado (outros perfis: `403`) |
+| `GET /minhaconta/aulas` | aluno: próximas aulas do seu monitor; monitor: as próprias próximas aulas; demais: lista vazia |
 
 ## Padrão comum
 
@@ -427,3 +434,127 @@ A resposta traz `id`, `login`, `perfil`, `ativo` e `pessoa` resumida. A senha nu
 ## Minha conta — `/minhaconta` (qualquer perfil logado)
 
 Veja a tabela de rotas na seção *Quem acessa o quê*. Para o monitor liberar uma parte para os alunos: `PUT /partesinstrumentais/liberar/{id}?liberada=true`.
+
+---
+
+## Aulas — `/aulas`
+
+| Método | Rota | Quem | O que faz |
+|---|---|---|---|
+| `GET` | `/aulas/findall` | ADMIN, MAESTRO | todas as aulas, paginadas |
+| `GET` | `/aulas/minhas` | MONITOR | aulas do monitor logado, da mais recente |
+| `GET` | `/aulas/findbyid/{id}` | ADMIN, MAESTRO, MONITOR | uma aula (monitor só as próprias: senão `403`) |
+| `POST` | `/aulas/save` | ADMIN, MONITOR | cadastra |
+| `PUT` | `/aulas/update` | ADMIN, MONITOR | atualiza o plano |
+| `DELETE` | `/aulas/delete/{id}` | ADMIN, MONITOR | exclui a aula e a chamada dela |
+| `GET` | `/aulas/chamada/{id}` | ADMIN, MAESTRO, MONITOR | chamada da aula, por nome |
+| `PUT` | `/aulas/chamada/{id}` | ADMIN, MONITOR | registra ou corrige a chamada |
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `monitorId` | número | só a administração informa; o monitor cadastra sempre para si |
+| `titulo` | texto | obrigatório, até 255 |
+| `data` | data | obrigatória |
+| `horarioInicio`, `horarioFim` | hora | opcionais; o término precisa ser depois do início |
+| `objetivo` | texto | até 500 |
+| `materialApoio` | texto | até 255 |
+| `atividades` | lista | cada item: `descricao` (obrigatória), `minutos`, `concluida` |
+| `observacaoGeral` | texto | até 2000 |
+
+```json
+{ "titulo": "Aula 14 · Leitura em 2/4", "data": "2026-12-11", "horarioInicio": "15:00", "horarioFim": "16:30",
+  "objetivo": "Ler semínimas e colcheias em 2/4",
+  "atividades": [ { "descricao": "Aquecimento com notas longas", "minutos": 10, "concluida": true } ] }
+```
+
+Chamada (`PUT /aulas/chamada/{id}`):
+
+```json
+{ "presencas": [
+  { "alunoId": 7, "situacao": "PRESENTE" },
+  { "alunoId": 8, "situacao": "JUSTIFICADA", "justificativa": "Atestado" } ] }
+```
+
+**Regras**
+- `situacao`: `PRESENTE`, `FALTA` ou `JUSTIFICADA`. Para `PRESENTE`, a justificativa é descartada.
+- Só entram alunos acompanhados pelo monitor da aula; outro aluno: `400`. Aluno repetido na mesma chamada: `400`.
+- Quem já estava na chamada tem a situação substituída; os demais são acrescentados.
+- O monitor não pode trocar o monitor da aula; a administração pode, mandando `monitorId` no `PUT`.
+
+---
+
+## Observações — `/observacoes` e diagnósticos — `/diagnosticos`
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `GET` | `/{recurso}/findall` | ADMIN e MAESTRO: todos, paginados |
+| `GET` | `/{recurso}/findbyaluno/{alunoId}` | lista do aluno, da mais recente |
+| `POST` | `/{recurso}/save` | registra; o usuário logado vira o autor/avaliador |
+| `PUT` | `/{recurso}/update` | só quem registrou ou a administração |
+| `DELETE` | `/{recurso}/delete/{id}` | só quem registrou ou a administração |
+| `GET` | `/diagnosticos/listarprontosparabanda` | ADMIN e MAESTRO: alunos indicados como prontos para a banda |
+
+O monitor só acessa os alunos que acompanha (`Aluno.monitor`); outro aluno: `403`.
+
+Observação: `alunoId` (obrigatório), `data` (padrão: hoje), `tipo` (`AULA`, `COMPORTAMENTO`, `MATERIAL`, `OUTRO`), `texto` (obrigatório, até 1000).
+
+Diagnóstico: `alunoId`, `data`, notas de 1 a 5 em `leitura`, `ritmo`, `afinacao`, `sonoridade`, `postura` e `disciplina` (todas obrigatórias), `proximosPassos` (até 1000) e `prontoParaBanda` (padrão: não).
+
+```json
+{ "alunoId": 7, "leitura": 4, "ritmo": 3, "afinacao": 3, "sonoridade": 4, "postura": 5, "disciplina": 5,
+  "proximosPassos": "Trabalhar subdivisão em colcheias.", "prontoParaBanda": true }
+```
+
+---
+
+## Opiniões — `/opinioes`
+
+| Método | Rota | Quem | O que faz |
+|---|---|---|---|
+| `POST` | `/opinioes/enviar` | ALUNO | envia uma opinião |
+| `GET` | `/opinioes/minhas` | ALUNO | opiniões identificadas que enviou |
+| `GET` | `/opinioes/findall?tipo=` | ADMIN, MAESTRO, MONITOR | lista paginada; o monitor vê só as do seu naipe |
+| `GET` | `/opinioes/findbyid/{id}` | ADMIN, MAESTRO, MONITOR | uma opinião (monitor de outro naipe: `403`) |
+| `PUT` | `/opinioes/marcarlida/{id}` | ADMIN, MAESTRO, MONITOR | marca como lida |
+| `PUT` | `/opinioes/responder/{id}` | ADMIN, MAESTRO, MONITOR | responde (`{"resposta": "..."}`) |
+| `GET` | `/opinioes/mediasrepertorio` | ADMIN, MAESTRO, MONITOR | média das notas de cada música |
+| `DELETE` | `/opinioes/delete/{id}` | ADMIN | exclui |
+
+```json
+{ "tipo": "AVALIACAO_REPERTORIO", "texto": "Gostei, mas o 2º clarinete está difícil.", "nota": 4, "partituraId": 3, "anonima": true }
+```
+
+**Regras**
+- `tipo`: `SUGESTAO`, `RECLAMACAO`, `ELOGIO` ou `AVALIACAO_REPERTORIO`. A avaliação exige `partituraId` e `nota` (1 a 5); nos outros tipos, nota e música são descartadas.
+- Opinião anônima não grava o autor: ninguém consegue ver quem escreveu, nem a administração. Por isso ela também não aparece em `/opinioes/minhas`.
+- O naipe vem do aluno (do próprio cadastro, se já for músico, ou do monitor que o acompanha).
+
+---
+
+## Teoria musical — `/teoria`, `/licoes`, `/questoes`
+
+Trilha pública e exercícios:
+
+| Método | Rota | Quem | O que faz |
+|---|---|---|---|
+| `GET` | `/teoria/listarlicoes` | qualquer pessoa, sem login | lições publicadas, na ordem |
+| `GET` | `/teoria/abrirlicao/{id}` | qualquer pessoa, sem login | conteúdo e questões, **sem gabarito** |
+| `POST` | `/teoria/responder/{id}` | ALUNO | corrige, grava a tentativa e devolve nota e correção |
+| `GET` | `/teoria/meuprogresso` | ALUNO | tentativas e melhor nota em cada lição |
+| `GET` | `/teoria/progressoaluno/{alunoId}` | ADMIN, MAESTRO, MONITOR | progresso de um aluno (monitor: só dos seus) |
+
+```json
+POST /teoria/responder/3
+{ "respostas": [1, 0, 2, null, 1] }
+```
+
+As respostas seguem a ordem das questões e começam em 0; `null` conta como em branco. A nota vai de 0 a 10, com uma casa. Quantidade de respostas diferente da de questões: `400`.
+
+Cadastro (com gabarito), feito pela equipe:
+
+| Recurso | Rotas | Campos |
+|---|---|---|
+| `/licoes` | `findall`, `findbyid`, `save`, `update`, `delete` | `ordem` (única, a partir de 1), `titulo`, `nivel` (`INICIANTE`, `BASICO`, `INTERMEDIARIO`), `minutosLeitura`, `conteudo` (até 10000), `publicada` |
+| `/questoes` | `findall`, `findbylicao/{licaoId}`, `findbyid`, `save`, `update`, `delete` | `licaoId`, `ordem`, `enunciado`, `alternativas` (2 a 6), `respostaCorreta` (posição, começa em 0), `explicacao` |
+
+Lição em posição já ocupada: `400`. Resposta correta fora das alternativas: `400`. Lição com questões ou tentativas não pode ser excluída: `409`.

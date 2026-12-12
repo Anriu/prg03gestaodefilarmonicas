@@ -1,5 +1,6 @@
 package br.com.ifba.infrastructure.security;
 
+import br.com.ifba.usuario.repository.UsuarioRepository;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -18,9 +19,11 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -69,6 +72,25 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 // Dados do próprio usuário: qualquer perfil logado
                 .requestMatchers("/minhaconta/**").authenticated()
+                // Teoria musical: trilha aberta ao público; exercício valendo nota só para alunos
+                .requestMatchers(HttpMethod.GET, "/teoria/listarlicoes", "/teoria/abrirlicao/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/teoria/responder/**").hasRole("ALUNO")
+                .requestMatchers(HttpMethod.GET, "/teoria/meuprogresso").hasRole("ALUNO")
+                .requestMatchers(HttpMethod.GET, "/teoria/progressoaluno/**").hasAnyRole("ADMIN", "MAESTRO", "MONITOR")
+                // Cadastro das lições e questões (com gabarito): maestro e administração; monitor consulta
+                .requestMatchers(HttpMethod.GET, "/licoes/**", "/questoes/**").hasAnyRole("ADMIN", "MAESTRO", "MONITOR")
+                .requestMatchers("/licoes/**", "/questoes/**").hasAnyRole("ADMIN", "MAESTRO")
+                // Escola: monitor planeja aulas e faz a chamada; maestro acompanha
+                .requestMatchers(HttpMethod.GET, "/aulas/findall").hasAnyRole("ADMIN", "MAESTRO")
+                .requestMatchers(HttpMethod.GET, "/aulas/**").hasAnyRole("ADMIN", "MAESTRO", "MONITOR")
+                .requestMatchers("/aulas/**").hasAnyRole("ADMIN", "MONITOR")
+                .requestMatchers(HttpMethod.GET, "/diagnosticos/listarprontosparabanda", "/diagnosticos/findall", "/observacoes/findall").hasAnyRole("ADMIN", "MAESTRO")
+                .requestMatchers("/observacoes/**", "/diagnosticos/**").hasAnyRole("ADMIN", "MAESTRO", "MONITOR")
+                // Opiniões: aluno envia; equipe lê (monitor só do naipe, conferido no Service); só a administração exclui
+                .requestMatchers(HttpMethod.POST, "/opinioes/enviar").hasRole("ALUNO")
+                .requestMatchers(HttpMethod.GET, "/opinioes/minhas").hasRole("ALUNO")
+                .requestMatchers(HttpMethod.DELETE, "/opinioes/**").hasRole("ADMIN")
+                .requestMatchers("/opinioes/**").hasAnyRole("ADMIN", "MAESTRO", "MONITOR")
                 // Usuários: só administração
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
                 // Pessoas: maestro consulta e edita; cadastro e exclusão só pela administração
@@ -115,7 +137,12 @@ public class SecurityConfig {
      */
     @Bean
     public SecretKey chaveJwt(@Value("${jwt.segredo}") String segredo) {
-        return new SecretKeySpec(segredo.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        byte[] bytes = segredo.getBytes(StandardCharsets.UTF_8);
+        // HS256 exige chave de pelo menos 256 bits; com menos, os tokens ficariam fáceis de forjar.
+        if (bytes.length < 32) {
+            throw new IllegalStateException("jwt.segredo precisa ter pelo menos 32 caracteres.");
+        }
+        return new SecretKeySpec(bytes, "HmacSHA256");
     }
 
     /**
@@ -130,14 +157,23 @@ public class SecurityConfig {
     }
 
     /**
-     * Confere a assinatura e a validade dos tokens recebidos.
+     * Confere os tokens recebidos: assinatura HS256, validade ({@code exp} e {@code nbf}),
+     * emissor ({@code iss}) e, pelo {@link TokenAtivoValidator}, se o usuário ainda está
+     * ativo com o mesmo perfil e a mesma versão de token.
      *
-     * @param chaveJwt chave HMAC.
+     * @param chaveJwt          chave HMAC.
+     * @param usuarioRepository usado para conferir a situação atual do usuário.
      * @return o decodificador de JWT.
      */
     @Bean
-    public JwtDecoder jwtDecoder(SecretKey chaveJwt) {
-        return NimbusJwtDecoder.withSecretKey(chaveJwt).macAlgorithm(MacAlgorithm.HS256).build();
+    public JwtDecoder jwtDecoder(SecretKey chaveJwt, UsuarioRepository usuarioRepository) {
+        NimbusJwtDecoder decodificador = NimbusJwtDecoder.withSecretKey(chaveJwt)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+        decodificador.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(TokenIService.EMISSOR),
+                new TokenAtivoValidator(usuarioRepository)));
+        return decodificador;
     }
 
     /**

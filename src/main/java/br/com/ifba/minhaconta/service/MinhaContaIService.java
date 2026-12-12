@@ -2,6 +2,7 @@ package br.com.ifba.minhaconta.service;
 
 import br.com.ifba.acessorio.entity.EntregaMaterial;
 import br.com.ifba.apresentacao.entity.Apresentacao;
+import br.com.ifba.escola.entity.Aula;
 import br.com.ifba.fardamento.entity.EntregaFarda;
 import br.com.ifba.infrastructure.exception.ForbiddenException;
 import br.com.ifba.infrastructure.exception.NotFoundException;
@@ -9,6 +10,7 @@ import br.com.ifba.material.entity.ParteInstrumental;
 import br.com.ifba.pessoa.entity.Aluno;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.usuario.dto.SenhaPutRequestDto;
+import br.com.ifba.usuario.dto.TokenGetResponseDto;
 import br.com.ifba.usuario.entity.Usuario;
 import java.util.List;
 import org.springframework.core.io.Resource;
@@ -34,11 +36,12 @@ public interface MinhaContaIService {
     Pessoa meuPerfil();
 
     /**
-     * Troca a senha do usuário logado.
+     * Troca a senha do usuário logado. Os tokens antigos deixam de valer.
      *
      * @param dados senha atual e nova senha.
+     * @return um token novo, para continuar conectado.
      */
-    void alterarSenha(SenhaPutRequestDto dados);
+    TokenGetResponseDto alterarSenha(SenhaPutRequestDto dados);
 
     /**
      * Partes que o usuário pode abrir: músico e monitor veem as do seu naipe, aluno vê as
@@ -80,4 +83,12 @@ public interface MinhaContaIService {
      * @throws ForbiddenException se o usuário não for monitor.
      */
     List<Aluno> meusAlunos();
+
+    /**
+     * Próximas aulas do usuário: as do monitor que acompanha o aluno, ou as do próprio monitor.
+     * Para os outros perfis a lista vem vazia.
+     *
+     * @return aulas de hoje em diante.
+     */
+    List<Aula> minhasAulas();
 }

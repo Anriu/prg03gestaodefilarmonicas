@@ -157,6 +157,8 @@ A API usa **Spring Security** com **JWT** e não guarda sessão.
 2. As outras requisições mandam o cabeçalho `Authorization: Bearer <token>`.
 3. O token vale 8 horas (`jwt.expiracao-horas`) e leva o perfil do usuário. Sem token: `401`. Perfil sem permissão: `403`.
 
+**Validação do token.** O `JwtDecoder` confere a assinatura HS256, a validade (`exp`/`nbf`) e o emissor (`iss = gestao-filarmonicas`). Depois, o `TokenAtivoValidator` consulta o usuário e recusa o token (`401`) se ele não existir mais, estiver inativo, tiver mudado de perfil ou se a versão do token (`versao`) for diferente da atual. A versão sobe quando o usuário troca a senha (`PUT /minhaconta/senha`, que já devolve um token novo) e sempre que a administração o atualiza. A chave `jwt.segredo` precisa ter pelo menos 32 caracteres, senão a aplicação não sobe. No login, a senha é conferida com BCrypt mesmo quando o login não existe, para o tempo de resposta não revelar quais logins estão cadastrados.
+
 Na primeira execução, o `AdminInicial` cria o administrador definido em `app.admin.login` e `app.admin.senha` (padrão `admin@f25.com` / `admin123`). Troque a senha em `PUT /minhaconta/senha`.
 
 **Usuário e pessoa.** O `Usuario` (login, senha com BCrypt, perfil, ativo) fica separado da `Pessoa`. Com `pessoaId`, o perfil vem do tipo da pessoa: Maestro → `MAESTRO`, Monitor → `MONITOR`, Musico → `MUSICO`, Aluno → `ALUNO`. Sem `pessoaId`, o usuário só pode ser `ADMIN`. O sistema não deixa excluir nem rebaixar o último administrador.
@@ -172,6 +174,11 @@ Na primeira execução, o `AdminInicial` cria o administrador definido em `app.a
 | Partes (`/partesinstrumentais`) | tudo | tudo | liberar para os alunos | — | — |
 | Apresentações (`/apresentacoes`) | tudo | tudo | consultar | — | — |
 | Entregas de material (`/entregasmaterial`) | tudo | consultar | consultar e registrar para o seu naipe | — | — |
+| Aulas e chamada (`/aulas`) | tudo | consultar | as próprias aulas e a chamada da sua turma | — | — |
+| Observações e diagnósticos (`/observacoes`, `/diagnosticos`) | tudo | registrar e consultar | só dos alunos que acompanha | — | — |
+| Opiniões (`/opinioes`) | ler, responder e excluir | ler e responder | ler e responder as do seu naipe | — | enviar (pode ser anônima) |
+| Lições e questões (`/licoes`, `/questoes`) | tudo | tudo | consultar | — | — |
+| Trilha de teoria (`/teoria`) | listar, abrir e ver progresso de alunos | igual ao ADMIN | progresso só dos seus alunos | listar e abrir | listar, abrir, responder e ver o próprio progresso |
 | Minha conta (`/minhaconta`) | sim | sim | sim | sim | sim |
 
 Pelo `/minhaconta`, cada perfil vê só o que é dele:
@@ -180,12 +187,15 @@ Pelo `/minhaconta`, cada perfil vê só o que é dele:
 |---|---|
 | `GET /minhaconta/conta` | login e perfil |
 | `GET /minhaconta/perfil` | cadastro da pessoa (o aluno vê o instrumento e o monitor dele) |
-| `PUT /minhaconta/senha` | troca a própria senha (`senhaAtual`, `novaSenha`) |
+| `PUT /minhaconta/senha` | troca a própria senha (`senhaAtual`, `novaSenha`); os tokens antigos deixam de valer e a resposta traz um token novo |
 | `GET /minhaconta/partes` | músico e monitor: partes do seu naipe; aluno: partes liberadas para estudo; maestro e admin: todas |
 | `GET /minhaconta/downloadparte/{id}` | abre o PDF, só se a parte estiver na lista acima (senão `403`) |
 | `GET /minhaconta/apresentacoes` | músico e monitor: as que foram escalados; demais: as próximas |
 | `GET /minhaconta/entregasmaterial` e `/entregasfarda` | o que o músico recebeu |
 | `GET /minhaconta/alunos` | alunos do monitor logado (outros perfis: `403`) |
+| `GET /minhaconta/aulas` | aluno: próximas aulas do seu monitor; monitor: as próprias próximas aulas; demais: lista vazia |
+
+Na escola, o `AcessoEscolaService` concentra a regra do monitor: ele só acessa as próprias aulas e os alunos que acompanha (`Aluno.monitor`). Aulas, chamada, observações, diagnósticos e o progresso na teoria usam essa mesma conferência. As opiniões seguem o naipe: o monitor lê só as do próprio naipe (`OpiniaoService`).
 
 Duas regras ficam no Service, porque dependem de quem está logado: o monitor só registra entrega de material para músicos do próprio naipe (`EntregaMaterialService`), e o download em `/minhaconta` confere se a parte é do usuário (`MinhaContaService`).
 

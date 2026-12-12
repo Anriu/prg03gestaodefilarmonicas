@@ -4,6 +4,8 @@ import br.com.ifba.acessorio.entity.EntregaMaterial;
 import br.com.ifba.acessorio.repository.EntregaMaterialRepository;
 import br.com.ifba.apresentacao.entity.Apresentacao;
 import br.com.ifba.apresentacao.repository.ApresentacaoRepository;
+import br.com.ifba.escola.entity.Aula;
+import br.com.ifba.escola.service.AulaIService;
 import br.com.ifba.fardamento.entity.EntregaFarda;
 import br.com.ifba.fardamento.repository.EntregaFardaRepository;
 import br.com.ifba.infrastructure.arquivo.ArquivoIService;
@@ -16,6 +18,7 @@ import br.com.ifba.pessoa.entity.MusicoBanda;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.pessoa.repository.PessoaRepository;
 import br.com.ifba.usuario.dto.SenhaPutRequestDto;
+import br.com.ifba.usuario.dto.TokenGetResponseDto;
 import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.service.UsuarioIService;
@@ -51,12 +54,16 @@ public class MinhaContaService implements MinhaContaIService {
     private final PessoaRepository pessoaRepository;
     /** Lê os PDFs das partes. */
     private final ArquivoIService arquivoService;
+    /** Aulas da escola. */
+    private final AulaIService aulaService;
 
+    /** Devolve o usuário logado. */
     @Override
     public Usuario minhaConta() {
         return usuarioService.buscarLogado();
     }
 
+    /** Devolve a pessoa ligada ao usuário logado. */
     @Override
     public Pessoa meuPerfil() {
         Pessoa pessoa = minhaConta().getPessoa();
@@ -66,12 +73,14 @@ public class MinhaContaService implements MinhaContaIService {
         return pessoa;
     }
 
+    /** Troca a senha e devolve o token novo. */
     @Override
     @Transactional
-    public void alterarSenha(SenhaPutRequestDto dados) {
-        usuarioService.alterarSenha(dados);
+    public TokenGetResponseDto alterarSenha(SenhaPutRequestDto dados) {
+        return usuarioService.alterarSenha(dados);
     }
 
+    /** Lista as partes que o perfil logado pode abrir. */
     @Override
     public List<ParteInstrumental> minhasPartes() {
         Usuario usuario = minhaConta();
@@ -85,6 +94,7 @@ public class MinhaContaService implements MinhaContaIService {
         };
     }
 
+    /** Confere se a parte é do usuário e devolve o PDF. */
     @Override
     public Resource baixarMinhaParte(Long parteId) {
         ParteInstrumental parte = parteRepository.findById(parteId)
@@ -95,6 +105,7 @@ public class MinhaContaService implements MinhaContaIService {
         return arquivoService.carregar(parte.getArquivo());
     }
 
+    /** Lista as apresentações do usuário logado. */
     @Override
     public List<Apresentacao> minhasApresentacoes() {
         Usuario usuario = minhaConta();
@@ -104,6 +115,7 @@ public class MinhaContaService implements MinhaContaIService {
         return apresentacaoRepository.findByDataGreaterThanEqualOrderByDataAscHorarioAsc(LocalDate.now());
     }
 
+    /** Lista os materiais que o usuário recebeu. */
     @Override
     public List<EntregaMaterial> minhasEntregasMaterial() {
         Usuario usuario = minhaConta();
@@ -111,6 +123,7 @@ public class MinhaContaService implements MinhaContaIService {
                 : entregaMaterialRepository.findByMusicoId(usuario.getPessoa().getId());
     }
 
+    /** Lista as peças de farda que o usuário recebeu. */
     @Override
     public List<EntregaFarda> minhasEntregasFarda() {
         Usuario usuario = minhaConta();
@@ -118,6 +131,7 @@ public class MinhaContaService implements MinhaContaIService {
                 : entregaFardaRepository.findByMusicoId(usuario.getPessoa().getId());
     }
 
+    /** Lista os alunos do monitor logado. */
     @Override
     public List<Aluno> meusAlunos() {
         Usuario usuario = minhaConta();
@@ -125,6 +139,20 @@ public class MinhaContaService implements MinhaContaIService {
             throw new ForbiddenException("Só o monitor tem alunos vinculados.");
         }
         return pessoaRepository.findAlunosDoMonitor(usuario.getPessoa().getId());
+    }
+
+    /** Lista as próximas aulas do aluno (do monitor dele) ou do monitor logado. */
+    @Override
+    public List<Aula> minhasAulas() {
+        Usuario usuario = minhaConta();
+        Object pessoa = Hibernate.unproxy(usuario.getPessoa());
+        return switch (usuario.getPerfil()) {
+            case MONITOR -> aulaService.proximasDoMonitor(usuario.getPessoa().getId());
+            case ALUNO -> pessoa instanceof Aluno aluno && aluno.getMonitor() != null
+                    ? aulaService.proximasDoMonitor(aluno.getMonitor().getId())
+                    : List.of();
+            default -> List.of();
+        };
     }
 
     /**

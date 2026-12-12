@@ -53,6 +53,9 @@ br.com.ifba
 ├── acessorio/                materiais avulsos e entregas de material
 ├── usuario/                  usuários, perfis e login
 ├── minhaconta/               dados do próprio usuário logado
+├── escola/                   aulas, chamada, observações e diagnósticos dos alunos
+├── opiniao/                  opiniões dos alunos (podem ser anônimas)
+├── teoria/                   trilha de teoria musical: lições, questões e exercícios com nota
 └── fardamento/               peças, fardas e entregas
 ```
 
@@ -73,12 +76,15 @@ Entidades, enums e relacionamentos do pacote `br.com.ifba`. Detalhes de cada tab
 | acessorio | `Material` (palheta, óleo lubrificante, baqueta, pele, bocal), `EntregaMaterial` |
 | usuario | `Usuario` (perfis ADMIN, MAESTRO, MONITOR, MUSICO, ALUNO) e login com JWT |
 | fardamento | `PecaFardamento`, `Farda`, `EntregaFarda` |
+| escola | `Aula` (com o plano em `AtividadeAula`), `Presenca`, `Observacao`, `Diagnostico` |
+| opiniao | `Opiniao` |
+| teoria | `Licao`, `Questao`, `TentativaExercicio` |
 
 ## Documentação
 
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md) — camadas, classes genéricas e operações de cada módulo
 - [docs/DOMINIO_E_DADOS.md](docs/DOMINIO_E_DADOS.md) — entidades, tabelas e regras de negócio
-- [docs/diagrama-de-classes.png](docs/diagrama-de-classes.png) — diagrama de classes
+- [docs/diagrama-de-classes.png](docs/diagrama-de-classes.png) — diagrama de classes (fonte editável em [docs/diagrama-de-classes.drawio](docs/diagrama-de-classes.drawio))
 - [docs/ENDPOINTS.md](docs/ENDPOINTS.md) — referência de cada rota, campos aceitos, exemplos e erros
 - [docs/GUIA_DE_TESTES.md](docs/GUIA_DE_TESTES.md) — como rodar o projeto e roteiro de testes no Postman e no SpringClient
 - [docs/HISTORICO_DAS_ATIVIDADES.md](docs/HISTORICO_DAS_ATIVIDADES.md) — o que cada atividade da disciplina acrescentou

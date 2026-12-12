@@ -91,9 +91,35 @@ Palhetas, óleos e baquetas são entregues aos músicos. Peles só entram na man
 
 | Entidade | Tabela | Campos |
 |---|---|---|
-| `Usuario` | `usuarios` | `login` (único), `senha` (BCrypt), `perfil` (enum `Perfil`: `ADMIN`, `MAESTRO`, `MONITOR`, `MUSICO`, `ALUNO`), `ativo`, `pessoa` (→ Pessoa, 1:1, opcional) |
+| `Usuario` | `usuarios` | `login` (único), `senha` (BCrypt), `perfil` (enum `Perfil`: `ADMIN`, `MAESTRO`, `MONITOR`, `MUSICO`, `ALUNO`), `ativo`, `pessoa` (→ Pessoa, 1:1, opcional), `versaoToken` (sobe a cada troca de senha ou atualização e invalida os tokens antigos) |
 
 `ParteInstrumental` ganhou `liberadaParaAlunos`: o monitor, o maestro ou a administração liberam a parte para os alunos estudarem.
+
+## Escola
+
+A turma de uma aula são os alunos acompanhados pelo monitor da aula (`Aluno.monitor`). Não existe entidade "turma".
+
+| Entidade | Tabela | Campos |
+|---|---|---|
+| `Aula` | `aulas` | `monitor` (→ Monitor), `titulo`, `data`, `horarioInicio`, `horarioFim`, `objetivo`, `materialApoio`, `atividades` (lista de `AtividadeAula` em `aula_atividades`, com `ordem`), `observacaoGeral` |
+| `AtividadeAula` | `aula_atividades` (`@Embeddable`) | `descricao`, `minutos`, `concluida` |
+| `Presenca` | `presencas` | `aula` (→ Aula), `aluno` (→ Aluno), `situacao` (enum `SituacaoPresenca`: `PRESENTE`, `FALTA`, `JUSTIFICADA`), `justificativa`. Única por aula e aluno. |
+| `Observacao` | `observacoes_aluno` | `aluno`, `autor` (→ Usuario), `data`, `tipo` (enum `TipoObservacao`), `texto` |
+| `Diagnostico` | `diagnosticos` | `aluno`, `avaliador` (→ Usuario), `data`, notas 1 a 5 em `leitura`, `ritmo`, `afinacao`, `sonoridade`, `postura`, `disciplina`, `proximosPassos`, `prontoParaBanda` |
+
+## Opiniões
+
+| Entidade | Tabela | Campos |
+|---|---|---|
+| `Opiniao` | `opinioes` | `tipo` (enum `TipoOpiniao`), `texto`, `nota` (1 a 5), `partitura` (→ Partitura, na avaliação), `anonima`, `autor` (→ Aluno, nulo se anônima), `naipe`, `situacao` (enum `SituacaoOpiniao`: `NOVA`, `LIDA`, `RESPONDIDA`), `resposta`, `dataEnvio`, `dataResposta` |
+
+## Teoria musical
+
+| Entidade | Tabela | Campos |
+|---|---|---|
+| `Licao` | `licoes` | `ordem` (única), `titulo`, `nivel` (enum `NivelLicao`), `minutosLeitura`, `conteudo`, `publicada` |
+| `Questao` | `questoes` | `licao` (→ Licao), `ordem`, `enunciado`, `alternativas` (lista em `questao_alternativas`, com `posicao`), `respostaCorreta`, `explicacao` |
+| `TentativaExercicio` | `tentativas_exercicio` | `aluno` (→ Aluno), `licao` (→ Licao), `dataHora`, `acertos`, `totalQuestoes`, `nota` (0 a 10) |
 
 ## Relacionamentos
 
@@ -110,6 +136,18 @@ EntregaMaterial ──N:1──▶ Material
 Farda ──N:N──▶ PecaFardamento
 EntregaFarda ──N:1──▶ MusicoBanda
 EntregaFarda ──N:N──▶ PecaFardamento
+Aula ──N:1──▶ Monitor
+Presenca ──N:1──▶ Aula
+Presenca ──N:1──▶ Aluno
+Observacao ──N:1──▶ Aluno
+Observacao ──N:1──▶ Usuario       (autor)
+Diagnostico ──N:1──▶ Aluno
+Diagnostico ──N:1──▶ Usuario      (avaliador)
+Opiniao ──N:1──▶ Aluno            (opcional; nulo quando anônima)
+Opiniao ──N:1──▶ Partitura        (avaliação de repertório)
+Questao ──N:1──▶ Licao
+TentativaExercicio ──N:1──▶ Aluno
+TentativaExercicio ──N:1──▶ Licao
 ```
 
 ## Regras de negócio implementadas
@@ -131,6 +169,15 @@ EntregaFarda ──N:N──▶ PecaFardamento
 | Usuário com pessoa recebe o perfil do tipo dela; sem pessoa, só ADMIN; o último ADMIN não pode ser removido | `UsuarioService` |
 | Monitor só registra entrega de material para o próprio naipe | `EntregaMaterialService.save()` |
 | Músico/monitor abre só as partes do seu naipe; aluno, só as liberadas | `MinhaContaService` |
+| Token deixa de valer quando o usuário troca a senha, muda de perfil, é desativado ou excluído | `TokenAtivoValidator`, `Usuario.invalidarTokens()` |
+| Monitor só acessa as próprias aulas e os alunos que acompanha | `AcessoEscolaService` |
+| Chamada só aceita alunos da turma do monitor da aula, sem repetir aluno | `AulaService.registrarChamada()` |
+| Excluir a aula apaga a chamada dela | `AulaService.delete()` |
+| Observação e diagnóstico: autor/avaliador é o usuário logado; só ele ou a administração altera e exclui | `ObservacaoService`, `DiagnosticoService` |
+| Opinião anônima não grava o autor; avaliação de repertório exige música e nota | `OpiniaoService.enviar()` |
+| Monitor lê só as opiniões do próprio naipe | `OpiniaoService.listar()/abrir()` |
+| Posição da lição na trilha não se repete; gabarito precisa apontar para uma alternativa | `LicaoService`, `QuestaoService` |
+| Rotas públicas da teoria não mostram o gabarito; a nota vai de 0 a 10 | `TeoriaController`, `TeoriaService.responder()` |
 | Exclusão de registro ainda referenciado é recusada pelo banco (chave estrangeira) | Todos os módulos |
 
 ## Observações sobre o banco

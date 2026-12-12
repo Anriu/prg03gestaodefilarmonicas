@@ -15,6 +15,7 @@ O que cada atividade da disciplina acrescentou ao projeto, na ordem dos commits.
 | Revisão final | `docs: comenta o código restante e corrige inconsistências da revisão` | Javadoc em todas as classes e correção de comentários e documentos desatualizados. |
 | Repertório, apresentações e materiais | `feat: adiciona repertório com PDFs, apresentações e materiais avulsos` | Partitura reformulada com partes instrumentais e upload/download de PDF; apresentações com músicos e repertório; materiais avulsos com entregas que controlam o estoque. Segue o diagrama de classes atualizado. |
 | Usuários e perfis | `feat: adiciona login com JWT e permissões por perfil` | Usuario com perfis ADMIN, MAESTRO, MONITOR, MUSICO e ALUNO; Spring Security com JWT; regras de acesso por rota; rotas `/minhaconta`; liberação de partes para alunos. |
+| Escola, opiniões e teoria | `feat: adiciona escola, opiniões dos alunos e trilha de teoria musical` | Aulas com plano e chamada, observações e diagnósticos dos alunos; opiniões (inclusive anônimas) com resposta da equipe; trilha pública de teoria com exercícios valendo nota. Tokens passam a conferir emissor e a ser revogados na troca de senha, de perfil ou na desativação. |
 
 ## Onde ver cada conteúdo no código
 

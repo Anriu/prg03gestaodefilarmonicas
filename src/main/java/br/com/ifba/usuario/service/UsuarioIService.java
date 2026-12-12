@@ -52,12 +52,13 @@ public interface UsuarioIService extends GenericService<Usuario> {
     Usuario buscarLogado();
 
     /**
-     * Troca a senha do usuário logado.
+     * Troca a senha do usuário logado. Os tokens emitidos antes deixam de valer.
      *
      * @param dados senha atual e nova senha.
+     * @return um token novo, para o usuário continuar conectado.
      * @throws BusinessException se a senha atual estiver errada.
      */
-    void alterarSenha(SenhaPutRequestDto dados);
+    TokenGetResponseDto alterarSenha(SenhaPutRequestDto dados);
 
     /**
      * Cria um administrador se ainda não existir nenhum.

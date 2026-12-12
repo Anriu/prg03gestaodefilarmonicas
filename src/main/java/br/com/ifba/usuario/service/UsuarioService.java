@@ -16,6 +16,7 @@ import br.com.ifba.usuario.dto.TokenGetResponseDto;
 import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.repository.UsuarioRepository;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -43,6 +44,12 @@ public class UsuarioService extends GenericServiceImpl<Usuario> implements Usuar
     private final PasswordEncoder passwordEncoder;
     /** Gera o token JWT do login. */
     private final TokenIService tokenService;
+
+    /**
+     * Hash de uma senha qualquer, usado quando o login não existe. Assim o BCrypt roda
+     * do mesmo jeito nos dois casos e o tempo de resposta não revela quais logins existem.
+     */
+    private String hashParaLoginInexistente;
 
     /** @return repositório usado pelo CRUD genérico. */
     @Override
@@ -82,6 +89,8 @@ public class UsuarioService extends GenericServiceImpl<Usuario> implements Usuar
             usuario.setAtivo(atual.getAtivo());
         }
         usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
+        // A atualização pode trocar senha, perfil ou situação: os tokens antigos deixam de valer.
+        usuario.setVersaoToken(atual.versaoAtualDoToken() + 1);
         return update(usuario);
     }
 
@@ -95,17 +104,20 @@ public class UsuarioService extends GenericServiceImpl<Usuario> implements Usuar
         super.delete(usuario);
     }
 
-    /** Confere login e senha e devolve o token. */
+    /**
+     * Confere login e senha e devolve o token.
+     * A senha é sempre conferida, mesmo quando o login não existe, e a mensagem de erro é
+     * a mesma para login errado, senha errada e usuário inativo.
+     */
     @Override
     public TokenGetResponseDto login(LoginPostRequestDto dados) {
-        Usuario usuario = usuarioRepository.findByLoginIgnoreCase(dados.getLogin())
-                .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
-                .filter(u -> passwordEncoder.matches(dados.getSenha(), u.getSenha()))
+        Optional<Usuario> encontrado = usuarioRepository.findByLoginIgnoreCase(dados.getLogin());
+        String hash = encontrado.map(Usuario::getSenha).orElseGet(this::hashParaLoginInexistente);
+        boolean senhaConfere = passwordEncoder.matches(dados.getSenha(), hash);
+        Usuario usuario = encontrado
+                .filter(u -> senhaConfere && Boolean.TRUE.equals(u.getAtivo()))
                 .orElseThrow(() -> new UnauthorizedException("Login ou senha inválidos."));
-        Jwt token = tokenService.gerarToken(usuario);
-        return new TokenGetResponseDto(token.getTokenValue(), "Bearer", token.getExpiresAt(),
-                usuario.getId(), usuario.getPerfil(),
-                usuario.getPessoa() == null ? null : usuario.getPessoa().getId());
+        return montarToken(usuario);
     }
 
     /** Lê o login do token da requisição e busca o usuário. */
@@ -119,15 +131,20 @@ public class UsuarioService extends GenericServiceImpl<Usuario> implements Usuar
                 .orElseThrow(() -> new UnauthorizedException("Usuário do token não existe mais."));
     }
 
-    /** Confere a senha atual e grava a nova, criptografada. */
+    /**
+     * Confere a senha atual, grava a nova e invalida os tokens antigos.
+     * Devolve um token novo para o usuário continuar conectado no aparelho em que trocou a senha.
+     */
     @Override
     @Transactional
-    public void alterarSenha(SenhaPutRequestDto dados) {
+    public TokenGetResponseDto alterarSenha(SenhaPutRequestDto dados) {
         Usuario usuario = buscarLogado();
         if (!passwordEncoder.matches(dados.getSenhaAtual(), usuario.getSenha())) {
             throw new BusinessException("A senha atual está incorreta.");
         }
         usuario.setSenha(passwordEncoder.encode(dados.getNovaSenha()));
+        usuario.invalidarTokens();
+        return montarToken(usuario);
     }
 
     /** Cria o primeiro administrador, se ainda não existir nenhum. */
@@ -193,6 +210,27 @@ public class UsuarioService extends GenericServiceImpl<Usuario> implements Usuar
             return Perfil.ALUNO;
         }
         throw new BusinessException("Tipo de pessoa sem perfil de acesso: " + pessoa.getTipo() + ".");
+    }
+
+    /**
+     * Gera o token do usuário e monta a resposta do login.
+     *
+     * @param usuario usuário autenticado.
+     * @return token, validade e dados básicos do usuário.
+     */
+    private TokenGetResponseDto montarToken(Usuario usuario) {
+        Jwt token = tokenService.gerarToken(usuario);
+        return new TokenGetResponseDto(token.getTokenValue(), "Bearer", token.getExpiresAt(),
+                usuario.getId(), usuario.getPerfil(),
+                usuario.getPessoa() == null ? null : usuario.getPessoa().getId());
+    }
+
+    /** @return o hash usado quando o login não existe (gerado uma vez só). */
+    private String hashParaLoginInexistente() {
+        if (hashParaLoginInexistente == null) {
+            hashParaLoginInexistente = passwordEncoder.encode("login-inexistente");
+        }
+        return hashParaLoginInexistente;
     }
 
     /** Impede que o último administrador seja removido ou rebaixado. */
