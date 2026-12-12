@@ -28,7 +28,7 @@ Com `ddl-auto=update`, o Hibernate cria e atualiza as tabelas automaticamente ao
 
 ## Executando
 
-A API exige login. Na primeira execução é criado o administrador `admin@f25.com` / `admin123` (troque a senha depois). Veja como usar o token em [docs/ENDPOINTS.md](docs/ENDPOINTS.md#login).
+A API exige login. Na primeira execução é criado o administrador `admin@f25.com`, com a senha de `APP_ADMIN_SENHA`. Senha do banco, chave do JWT e senha do admin ficam no arquivo `.env` (fora do Git): copie o `.env.example` para `.env` e preencha. Veja como usar o token em [docs/ENDPOINTS.md](docs/ENDPOINTS.md#login).
 
 
 ```bash

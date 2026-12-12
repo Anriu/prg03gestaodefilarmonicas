@@ -8,7 +8,7 @@ Este documento detalha cada recurso. A visão geral das camadas está em [ARQUIT
 
 ```
 POST /auth/login
-{ "login": "admin@f25.com", "senha": "admin123" }
+{ "login": "admin@f25.com", "senha": "<valor de APP_ADMIN_SENHA no .env>" }
 ```
 
 Resposta:

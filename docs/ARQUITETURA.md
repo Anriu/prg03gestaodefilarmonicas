@@ -159,7 +159,7 @@ A API usa **Spring Security** com **JWT** e não guarda sessão.
 
 **Validação do token.** O `JwtDecoder` confere a assinatura HS256, a validade (`exp`/`nbf`) e o emissor (`iss = gestao-filarmonicas`). Depois, o `TokenAtivoValidator` consulta o usuário e recusa o token (`401`) se ele não existir mais, estiver inativo, tiver mudado de perfil ou se a versão do token (`versao`) for diferente da atual. A versão sobe quando o usuário troca a senha (`PUT /minhaconta/senha`, que já devolve um token novo) e sempre que a administração o atualiza. A chave `jwt.segredo` precisa ter pelo menos 32 caracteres, senão a aplicação não sobe. No login, a senha é conferida com BCrypt mesmo quando o login não existe, para o tempo de resposta não revelar quais logins estão cadastrados.
 
-Na primeira execução, o `AdminInicial` cria o administrador definido em `app.admin.login` e `app.admin.senha` (padrão `admin@f25.com` / `admin123`). Troque a senha em `PUT /minhaconta/senha`.
+Na primeira execução, o `AdminInicial` cria o administrador definido em `app.admin.login` e `app.admin.senha` (`admin@f25.com`, com a senha de `APP_ADMIN_SENHA`). Senhas e chaves ficam no arquivo `.env` (fora do Git, modelo em `.env.example`) e, no servidor, nas variáveis de ambiente do Render.
 
 **Usuário e pessoa.** O `Usuario` (login, senha com BCrypt, perfil, ativo) fica separado da `Pessoa`. Com `pessoaId`, o perfil vem do tipo da pessoa: Maestro → `MAESTRO`, Monitor → `MONITOR`, Musico → `MUSICO`, Aluno → `ALUNO`. Sem `pessoaId`, o usuário só pode ser `ADMIN`. O sistema não deixa excluir nem rebaixar o último administrador.
 

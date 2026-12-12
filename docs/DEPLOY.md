@@ -1,6 +1,6 @@
 # Hospedagem do back-end no Render
 
-O back-end roda no [Render](https://render.com) no plano grátis, usando o `Dockerfile` da raiz. O banco continua no Supabase, com a mesma conexão do `application.properties`. O front-end fica na Vercel (`https://portal-da-filarmonica.vercel.app`).
+O back-end roda no [Render](https://render.com) no plano grátis, usando o `Dockerfile` da raiz. O banco continua no Supabase. O front-end fica na Vercel (`https://portal-da-filarmonica.vercel.app`).
 
 ## Arquivos
 
@@ -15,18 +15,19 @@ O back-end roda no [Render](https://render.com) no plano grátis, usando o `Dock
 | Variável | Uso | Valor no Render |
 |---|---|---|
 | `PORT` | Porta do servidor | O Render preenche sozinho |
+| `DB_URL`, `DB_USUARIO`, `DB_SENHA` | Conexão com o Supabase | Você define no painel (os mesmos valores do seu `.env`) |
 | `JWT_SEGREDO` | Chave que assina os tokens | Gerada pelo Render (`generateValue`) |
 | `APP_ADMIN_SENHA` | Senha do primeiro administrador, usada só se o banco ainda não tiver nenhum ADMIN | Você define no painel |
 | `CORS_ORIGENS` | Endereços que podem chamar a API pelo navegador | Vercel e localhost |
 
-Sem essas variáveis, a aplicação usa os valores padrão do `application.properties`, como quando roda no IntelliJ.
+Como o repositório é público, nenhum segredo fica no código. No computador, eles ficam no arquivo `.env` da raiz (fora do Git; modelo em `.env.example`), que o `application.properties` importa. No Render, ficam no painel do serviço (Environment).
 
 ## Passo a passo
 
 1. Faça o push deste repositório para o GitHub.
 2. Em render.com, entre com a conta do GitHub.
 3. **New → Blueprint** e escolha o repositório `prg03gestaodefilarmonicas`. O Render lê o `render.yaml`.
-4. Preencha `APP_ADMIN_SENHA` quando pedir e confirme.
+4. Preencha `APP_ADMIN_SENHA`, `DB_URL`, `DB_USUARIO` e `DB_SENHA` quando pedir (copie do seu `.env`) e confirme.
 5. A primeira compilação leva alguns minutos. Quando terminar, a API fica em um endereço como `https://gestao-filarmonicas-api.onrender.com`.
 6. Teste no navegador: `https://<endereço>/teoria/listarlicoes` deve devolver `[]` ou a lista de lições.
 7. No projeto do front, coloque esse endereço na variável `VITE_API_URL` da Vercel.

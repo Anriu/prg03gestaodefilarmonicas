@@ -7,3 +7,4 @@ postman/
 testes no postman/
 docs/
 *.iml
+.env

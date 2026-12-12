@@ -13,3 +13,9 @@ services:
         sync: false
       - key: CORS_ORIGENS
         value: https://portal-da-filarmonica.vercel.app,http://localhost:3000,http://localhost:5173
+      - key: DB_URL
+        sync: false
+      - key: DB_USUARIO
+        sync: false
+      - key: DB_SENHA
+        sync: false

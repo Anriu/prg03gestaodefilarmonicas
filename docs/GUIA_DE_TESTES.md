@@ -22,7 +22,7 @@ O `DemoApplicationTests` só verifica se o contexto do Spring sobe. Ele usa o ba
 
 Todas as rotas, menos o login, pedem token.
 
-1. `POST http://localhost:8080/auth/login` com `{"login":"admin@f25.com","senha":"admin123"}`.
+1. `POST http://localhost:8080/auth/login` com `{"login":"admin@f25.com","senha":"<APP_ADMIN_SENHA do .env>"}`.
 2. Copie o `token` da resposta.
 3. Nas outras requisições: aba **Authorization** → **Bearer Token** → cole o token. Para não repetir, configure isso na coleção ou na pasta, e as requisições de dentro herdam.
 

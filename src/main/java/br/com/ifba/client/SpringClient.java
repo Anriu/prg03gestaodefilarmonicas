@@ -27,8 +27,8 @@ public class SpringClient {
      * @param args argumentos de linha de comando (não usados).
      */
     public static void main(String[] args) {
-        // A API exige login: primeiro pedimos o token com o administrador inicial
-        // (app.admin.login e app.admin.senha no application.properties).
+        // A API exige login: primeiro pedimos o token com o administrador inicial.
+        // A senha não fica no código (repositório público): vem do APP_ADMIN_SENHA do arquivo .env.
         WebClient auth = WebClient.builder()
                 .baseUrl("http://localhost:8080/auth/")
                 .defaultHeader(HttpHeaders.CONTENT_TYPE,
@@ -37,7 +37,7 @@ public class SpringClient {
 
         TokenGetResponseDto token = auth.post()
                 .uri("/login")
-                .body(Mono.just(new LoginPostRequestDto("admin@f25.com", "admin123")), LoginPostRequestDto.class)
+                .body(Mono.just(new LoginPostRequestDto("admin@f25.com", senhaDoAdmin())), LoginPostRequestDto.class)
                 .retrieve()
                 .bodyToMono(TokenGetResponseDto.class)
                 .block();
@@ -72,5 +72,25 @@ public class SpringClient {
                 .block();
 
         log.info(response);
+    }
+
+    /**
+     * Lê a senha do administrador da variável de ambiente {@code APP_ADMIN_SENHA} ou, se ela não
+     * existir, do arquivo {@code .env} na raiz do projeto (o mesmo que o Spring lê).
+     *
+     * @return a senha do administrador inicial.
+     */
+    private static String senhaDoAdmin() {
+        String senha = System.getenv("APP_ADMIN_SENHA");
+        if (senha != null && !senha.isBlank()) {
+            return senha;
+        }
+        java.util.Properties env = new java.util.Properties();
+        try (var leitor = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of(".env"))) {
+            env.load(leitor);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Defina APP_ADMIN_SENHA no arquivo .env (veja .env.example).", e);
+        }
+        return env.getProperty("APP_ADMIN_SENHA");
     }
 }
