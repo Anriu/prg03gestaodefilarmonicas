@@ -3,6 +3,7 @@ package br.com.ifba.usuario.service;
 import br.com.ifba.infrastructure.exception.BusinessException;
 import br.com.ifba.infrastructure.exception.UnauthorizedException;
 import br.com.ifba.infrastructure.service.GenericService;
+import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.usuario.dto.LoginPostRequestDto;
 import br.com.ifba.usuario.dto.SenhaPutRequestDto;
 import br.com.ifba.usuario.dto.TokenGetResponseDto;
@@ -85,4 +86,14 @@ public interface UsuarioIService extends GenericService<Usuario> {
      * @throws br.com.ifba.infrastructure.exception.BusinessException se o código for inválido ou estiver vencido.
      */
     void redefinirSenha(String token, String novaSenha);
+
+    /**
+     * Ajusta o perfil do usuário da pessoa depois que o tipo dela mudou
+     * (ex.: aluno que virou músico passa de ALUNO para MUSICO). Quem tem perfil ADMIN
+     * continua ADMIN. Se o perfil mudar, os tokens antigos deixam de valer e a pessoa
+     * precisa entrar de novo para ver o menu novo.
+     *
+     * @param pessoa pessoa já salva com o tipo novo.
+     */
+    void sincronizarPerfil(Pessoa pessoa);
 }

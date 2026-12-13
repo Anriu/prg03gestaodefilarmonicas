@@ -29,4 +29,12 @@ public interface PessoaIService extends GenericService<Pessoa> {
      * @return pessoa atualizada.
      */
     Pessoa update(Pessoa pessoa, Long instrumentoId, Long monitorId);
+
+    /**
+     * Gera matrícula para as pessoas que ainda não têm (cadastros antigos).
+     * Usa o ano de entrada da pessoa ou, se não houver, o ano atual.
+     *
+     * @return quantas matrículas foram geradas.
+     */
+    int gerarMatriculasFaltantes();
 }

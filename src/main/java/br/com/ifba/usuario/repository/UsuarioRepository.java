@@ -50,4 +50,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      * @return {@code true} se a pessoa já tiver login.
      */
     boolean existsByPessoaId(Long pessoaId);
+
+    /**
+     * @param pessoaId ID da pessoa.
+     * @return o usuário ligado à pessoa, se ela tiver login.
+     */
+    Optional<Usuario> findByPessoaId(Long pessoaId);
 }

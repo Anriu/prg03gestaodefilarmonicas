@@ -159,7 +159,7 @@ A resposta tem os mesmos campos, mais o `id`. Campos que não pertencem ao tipo 
 | `nome` | texto | obrigatório, até 255 caracteres | todos |
 | `cpf` | texto | 11 dígitos, com ou sem pontuação | todos |
 | `dataNascimento` | texto | livre (ex.: `"21/05/2010"`) | todos |
-| `matricula` | texto | — | todos |
+| `anoEntrada` | número | opcional, de 1900 até o ano atual (sem ele, vale o ano atual) | todos |
 | `instrumentoId` | número | ID de um instrumento existente | todos |
 | `monitorId` | número | ID de uma pessoa do tipo Monitor | todos |
 | `naipe` | texto | — | Musico e Monitor |
@@ -167,16 +167,20 @@ A resposta tem os mesmos campos, mais o `id`. Campos que não pertencem ao tipo 
 | `contrato` | texto | — | Maestro |
 | `salario` | número | maior ou igual a 0 | Maestro |
 
-Todos os tipos herdam de `Aluno` no modelo, por isso `matricula`, `instrumentoId` e `monitorId` valem para qualquer tipo.
+Todos os tipos herdam de `Aluno` no modelo, por isso `anoEntrada`, `instrumentoId` e `monitorId` valem para qualquer tipo.
 
 ```json
-{ "tipo": "Aluno", "nome": "Maria Souza", "cpf": "123.456.789-09", "dataNascimento": "21/05/2010", "matricula": "2026-001", "instrumentoId": 1, "monitorId": 3 }
+{ "tipo": "Aluno", "nome": "Maria Souza", "cpf": "123.456.789-09", "dataNascimento": "21/05/2010", "anoEntrada": 2024, "instrumentoId": 1, "monitorId": 3 }
 ```
 
 Na resposta, `instrumento` e `monitor` vêm resumidos (`id`, `nome`, `tipo`).
 
+**Matrícula:** gerada pelo sistema no `save`, no formato ano de entrada + `F25` + sequência de 3 dígitos (`2024F25001`). A sequência recomeça a cada ano. No `update`, a matrícula e o `anoEntrada` não mudam, mesmo que o corpo traga outros valores. Ao subir, a aplicação gera matrícula para quem estava sem.
+
 **Regras**
-- `tipo` inválido ou alterado no `update`: `400`.
+- `tipo` inválido: `400`.
+- O `tipo` pode mudar no `update` (ex.: Aluno → Musico → Monitor). A pessoa mantém o mesmo `id`, o login e o histórico, e o perfil do usuário dela acompanha o tipo novo (quem é ADMIN continua ADMIN). Com o perfil trocado, os tokens antigos dessa pessoa deixam de valer.
+- Deixar de ser Monitor com aulas registradas, ou deixar de ser Musico/Monitor com entregas de material, de farda ou apresentações: `400`. Os alunos de um monitor que deixa de ser monitor ficam sem monitor.
 - `instrumentoId` ou `monitorId` inexistente: `404`.
 - `monitorId` de uma pessoa que não é Monitor, ou a própria pessoa como monitora: `400`.
 

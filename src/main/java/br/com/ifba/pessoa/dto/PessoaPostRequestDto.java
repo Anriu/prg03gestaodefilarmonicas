@@ -1,5 +1,6 @@
 package br.com.ifba.pessoa.dto;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -48,9 +49,13 @@ public class PessoaPostRequestDto {
     @JsonProperty(value = "dataNascimento")
     private String dataNascimento;
 
-    /** Matrícula na escola de música. */
-    @JsonProperty(value = "matricula")
-    private String matricula;
+    /**
+     * Ano em que a pessoa entrou na banda. Opcional: sem ele, vale o ano atual.
+     * A matrícula não vem no corpo: o sistema gera a partir deste ano.
+     */
+    @Min(value = 1900, message = "O ano de entrada deve ser a partir de 1900.")
+    @JsonProperty(value = "anoEntrada")
+    private Integer anoEntrada;
 
     /** ID do instrumento usado pelo aluno. */
     @JsonProperty(value = "instrumentoId")

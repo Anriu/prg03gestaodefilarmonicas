@@ -228,6 +228,21 @@ public class UsuarioService extends GenericServiceImpl<Usuario> implements Usuar
         usuario.setPessoa(pessoa);
     }
 
+    /** Troca o perfil do usuário quando o tipo da pessoa muda (ADMIN não é alterado). */
+    @Override
+    @Transactional
+    public void sincronizarPerfil(Pessoa pessoa) {
+        usuarioRepository.findByPessoaId(pessoa.getId()).ifPresent(usuario -> {
+            Perfil novo = perfilDe(pessoa);
+            if (usuario.getPerfil() == Perfil.ADMIN || usuario.getPerfil() == novo) {
+                return;
+            }
+            usuario.setPerfil(novo);
+            usuario.invalidarTokens();
+            usuarioRepository.save(usuario);
+        });
+    }
+
     /**
      * Perfil correspondente ao tipo da pessoa. Monitor e Maestro são testados antes
      * de MusicoBanda e Aluno porque herdam deles. Também usado na aprovação de pedidos de cadastro.

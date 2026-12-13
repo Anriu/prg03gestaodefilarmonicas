@@ -1,6 +1,7 @@
 package br.com.ifba.pessoa.entity;
 
 import br.com.ifba.instrumento.entity.Instrumento;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
@@ -23,8 +24,15 @@ import lombok.Setter;
 @Setter
 public class Aluno extends Pessoa {
 
-    /** Matrícula do aluno na escola de música. */
+    /**
+     * Matrícula gerada pelo sistema no formato ano + F25 + sequência (ex.: 2026F25001).
+     * Não muda depois de gerada.
+     */
     private String matricula;
+
+    /** Ano em que a pessoa entrou na banda; usado para montar a matrícula. */
+    @Column(name = "ano_entrada")
+    private Integer anoEntrada;
 
     /** Instrumento que está com o aluno; {@code null} se nenhum. */
     @ManyToOne

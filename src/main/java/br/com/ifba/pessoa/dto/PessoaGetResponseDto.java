@@ -43,6 +43,10 @@ public class PessoaGetResponseDto {
     @JsonProperty(value = "matricula")
     private String matricula;
 
+    /** Ano em que a pessoa entrou na banda. */
+    @JsonProperty(value = "anoEntrada")
+    private Integer anoEntrada;
+
     /** Instrumento usado (resumo). */
     @JsonProperty(value = "instrumento")
     private InstrumentoResumoResponseDto instrumento;
