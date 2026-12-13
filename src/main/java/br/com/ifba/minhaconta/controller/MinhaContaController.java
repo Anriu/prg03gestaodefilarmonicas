@@ -141,6 +141,17 @@ public class MinhaContaController {
     }
 
     /**
+     * Músicos e monitores do mesmo naipe do monitor logado.
+     * Rota: GET http://localhost:8080/minhaconta/musicosdonaipe
+     * @return lista de {@link PessoaGetResponseDto} com status 200 (OK), ou 403 se o usuário não for monitor.
+     */
+    @GetMapping(path = "/musicosdonaipe", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> musicosDoNaipe() {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(objectMapperUtil.mapAll(minhaContaService.musicosDoMeuNaipe(), PessoaGetResponseDto.class));
+    }
+
+    /**
      * Próximas aulas: as do monitor que acompanha o aluno, ou as do próprio monitor.
      * Rota: GET http://localhost:8080/minhaconta/aulas
      * @return lista de {@link AulaGetResponseDto} com status 200 (OK).

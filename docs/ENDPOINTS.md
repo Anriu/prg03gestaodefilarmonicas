@@ -56,6 +56,7 @@ Pelo `/minhaconta`, cada perfil vê só o que é dele:
 | `GET /minhaconta/apresentacoes` | músico e monitor: as que foram escalados; demais: as próximas |
 | `GET /minhaconta/entregasmaterial` e `/entregasfarda` | o que o músico recebeu |
 | `GET /minhaconta/alunos` | alunos do monitor logado (outros perfis: `403`) |
+| `GET /minhaconta/musicosdonaipe` | músicos e monitores do mesmo naipe do monitor logado (outros perfis: `403`) |
 | `GET /minhaconta/aulas` | aluno: próximas aulas do seu monitor; monitor: as próprias próximas aulas; demais: lista vazia |
 
 ## Padrão comum

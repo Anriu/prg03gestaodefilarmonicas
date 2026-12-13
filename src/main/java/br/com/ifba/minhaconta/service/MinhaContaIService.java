@@ -8,6 +8,7 @@ import br.com.ifba.infrastructure.exception.ForbiddenException;
 import br.com.ifba.infrastructure.exception.NotFoundException;
 import br.com.ifba.material.entity.ParteInstrumental;
 import br.com.ifba.pessoa.entity.Aluno;
+import br.com.ifba.pessoa.entity.MusicoBanda;
 import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.usuario.dto.SenhaPutRequestDto;
 import br.com.ifba.usuario.dto.TokenGetResponseDto;
@@ -83,6 +84,12 @@ public interface MinhaContaIService {
      * @throws ForbiddenException se o usuário não for monitor.
      */
     List<Aluno> meusAlunos();
+
+    /**
+     * @return músicos e monitores do mesmo naipe do monitor logado (para registrar entregas).
+     * @throws ForbiddenException se o usuário não for monitor.
+     */
+    List<MusicoBanda> musicosDoMeuNaipe();
 
     /**
      * Próximas aulas do usuário: as do monitor que acompanha o aluno, ou as do próprio monitor.

@@ -141,6 +141,17 @@ public class MinhaContaService implements MinhaContaIService {
         return pessoaRepository.findAlunosDoMonitor(usuario.getPessoa().getId());
     }
 
+    /** Lista os músicos do naipe do monitor logado. */
+    @Override
+    public List<MusicoBanda> musicosDoMeuNaipe() {
+        Usuario usuario = minhaConta();
+        if (usuario.getPerfil() != Perfil.MONITOR) {
+            throw new ForbiddenException("Só o monitor consulta os músicos do naipe.");
+        }
+        String naipe = naipeDe(usuario);
+        return naipe == null ? List.of() : pessoaRepository.findMusicosDoNaipe(naipe);
+    }
+
     /** Lista as próximas aulas do aluno (do monitor dele) ou do monitor logado. */
     @Override
     public List<Aula> minhasAulas() {
